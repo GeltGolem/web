@@ -1,6 +1,6 @@
 import { PASCAL_MODULES, JS_MODULES, PY_MODULES, CS_MODULES, CPP_MODULES } from './courses.js';
 import MascotController from './mascot.js';
-import { GLOSSARY, linkTerms } from './glossary.js?v=20261128k';
+import { GLOSSARY, linkTerms } from './glossary.js?v=20261128l';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let xp = 0;
@@ -740,6 +740,14 @@ const UI_ICONS = {
     'shirt': '<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3-4 2-4-2Z"/>',
     'mask': '<path d="M3 5h18v7c0 5-4 8-9 9-5-1-9-4-9-9V5Z"/><path d="M8 10h.01M16 10h.01M9 15c2 1 4 1 6 0"/>',
     'palette': '<path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h6a3 3 0 0 0 3-3A6 6 0 0 0 12 3Z"/><path d="M7.5 10h.01M9.5 6.5h.01M15 7h.01"/>',
+    'bot': '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M8 14h.01M16 14h.01M9 18h6"/>',
+    'dragon': '<path d="M4 16c2-8 6-12 12-12 2 0 4 1 4 3-2 1-3 3-3 5 0 3-2 6-6 6-3 0-5-1-7-2Z"/><path d="M9 11h.01M17 7h.01"/>',
+    'ninja': '<path d="M4 14c0-5 4-9 8-9s8 4 8 9l-3 2-2-2-3 3-3-3-2 2-3-2Z"/><path d="M8 13h.01M16 13h.01"/>',
+    'fox': '<path d="m4 5 4 3 4-2 4 2 4-3-1 8-7 7-7-7-1-8Z"/><path d="M9 13h.01M15 13h.01"/>',
+    'ghost': '<path d="M5 20V10a7 7 0 0 1 14 0v10l-3-2-4 2-4-2-3 2Z"/><path d="M9 10h.01M15 10h.01"/>',
+    'wizard': '<path d="M12 2 4 8l3 12h10l3-12-8-6Z"/><path d="M9 12h6M12 9v6"/>',
+    'raccoon': '<path d="M5 6 3 3l4 1 5-2 5 2 4-1-2 3 1 4-4 8H8L4 10l1-4Z"/><path d="M8 11h.01M16 11h.01M10 15h4"/>',
+    'skull': '<path d="M5 11a7 7 0 0 1 14 0v5l-2 2v3H7v-3l-2-2v-5Z"/><path d="M9 11h.01M15 11h.01M10 17h4"/>',
     'camera': '<path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/>',
     'trash': '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
     'crown': '<path d="m3 7 4 4 5-7 5 7 4-4-2 12H5L3 7Z"/>',
@@ -3979,44 +3987,78 @@ function pickMask(i) { charState.tempMask = i; renderMaskGrid(); updateModalPrev
 function pickBg(i) { charState.tempBg = i; renderBgGrid(); updateModalPreview(); }
 
 // ─── LEAGUE SYSTEM ────────────────────────────────────────────────────────────
+const LEAGUE_GENITIVE = {
+    stone: 'Каменной', bronze: 'Бронзовой', silver: 'Серебряной', gold: 'Золотой',
+    sapphire: 'Сапфировой', obsidian: 'Обсидиановой', diamond: 'Алмазной', ruby: 'Рубиновой'
+};
+
+const LEAGUE_SHADES = {
+    stone: { hi: '#d6e2ec', lo: '#46525f' },
+    bronze: { hi: '#f1bb82', lo: '#734017' },
+    silver: { hi: '#f2f7fc', lo: '#66737f' },
+    gold: { hi: '#ffe89a', lo: '#876100' },
+    sapphire: { hi: '#a9e6ff', lo: '#0b5688' },
+    obsidian: { hi: '#ff9d80', lo: '#640c0c' }
+};
+
+function leagueTrophySvg(l, i) {
+    const shade = LEAGUE_SHADES[l.id] || { hi: l.color, lo: l.color };
+    const numeral = ['I', 'II', 'III', 'IV', 'V', 'VI'][i] || String(i + 1);
+    const fill = `url(#cup-${l.id})`;
+    return `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs><linearGradient id="cup-${l.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade.hi}"/><stop offset=".55" stop-color="${l.color}"/><stop offset="1" stop-color="${shade.lo}"/></linearGradient></defs>
+  <ellipse cx="40" cy="82" rx="24" ry="5" fill="#000" opacity=".35"/>
+  <path d="M31 68h18v10H31z" fill="${shade.lo}" stroke="${shade.hi}" stroke-width="1.2"/>
+  <path d="M22 61h36v8H22z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.2"/>
+  <path d="M18 18 Q18 56 40 61 Q62 56 62 18Z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.5"/>
+  <path d="M21 23 Q24 47 34 53" fill="none" stroke="${shade.hi}" stroke-width="2" opacity=".65"/>
+  <path d="M14 17h52v8H14z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.2"/>
+  <path d="M12 20h12v16c-8 0-12-4-12-12V20ZM68 20H56v16c8 0 12-4 12-12V20Z" fill="${l.color}" stroke="${shade.hi}" stroke-width="1.2"/>
+  <circle cx="40" cy="38" r="12" fill="#0b0f14" opacity=".38" stroke="${shade.hi}" stroke-width="1.2"/>
+  <text x="40" y="44" text-anchor="middle" font-size="15" font-weight="900" fill="${shade.hi}">${numeral}</text>
+</svg>`;
+}
+
 const LEAGUES = [
     {
         id: 'stone', name: 'Каменная', minXP: 0, color: '#7a8a9a',
         barColor: 'linear-gradient(90deg,#7a8a9a,#aab8c2)',
         bannerBg: 'linear-gradient(160deg,#2a3a4a,#0f1419)',
-        trophy: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="82" rx="22" ry="6" fill="#3a4a5a" opacity="0.5"/><rect x="30" y="68" width="20" height="10" rx="4" fill="#5a6a7a"/><rect x="22" y="62" width="36" height="8" rx="4" fill="#6a7a8a"/><path d="M18 20 Q18 60 40 60 Q62 60 62 20 Z" fill="#8a9aaa"/><path d="M18 20 Q18 48 40 52 Q62 48 62 20 Z" fill="#aab8c2"/><rect x="14" y="16" width="52" height="8" rx="4" fill="#6a7a8a"/><rect x="10" y="20" width="12" height="18" rx="6" fill="#7a8a9a"/><rect x="58" y="20" width="12" height="18" rx="6" fill="#7a8a9a"/><circle cx="40" cy="36" r="8" fill="#c8d8e8" opacity="0.6"/><text x="40" y="42" text-anchor="middle" font-size="10" font-weight="900" fill="#3a4a5a">I</text></svg>`,
+        trophy: '',
     },
     {
         id: 'bronze', name: 'Бронзовая', minXP: 100, color: '#cd7f32',
         barColor: 'linear-gradient(90deg,#cd7f32,#e8a96a)',
         bannerBg: 'linear-gradient(160deg,#3a2010,#0f1419)',
-        trophy: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="82" rx="22" ry="6" fill="#3a2010" opacity="0.5"/><rect x="30" y="68" width="20" height="10" rx="4" fill="#8b5520"/><rect x="22" y="62" width="36" height="8" rx="4" fill="#a06030"/><path d="M18 20 Q18 60 40 60 Q62 60 62 20 Z" fill="#cd7f32"/><path d="M18 20 Q18 48 40 52 Q62 48 62 20 Z" fill="#e8a96a"/><rect x="14" y="16" width="52" height="8" rx="4" fill="#a06030"/><rect x="10" y="20" width="12" height="18" rx="6" fill="#cd7f32"/><rect x="58" y="20" width="12" height="18" rx="6" fill="#cd7f32"/><circle cx="40" cy="36" r="8" fill="#ffd080" opacity="0.7"/><text x="40" y="42" text-anchor="middle" font-size="9" font-weight="900" fill="#6a3800">II</text></svg>`,
+        trophy: '',
     },
     {
         id: 'silver', name: 'Серебряная', minXP: 300, color: '#a8b8c8',
         barColor: 'linear-gradient(90deg,#8898a8,#d0e0f0)',
         bannerBg: 'linear-gradient(160deg,#1e2e3e,#0f1419)',
-        trophy: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="82" rx="22" ry="6" fill="#1a2a3a" opacity="0.5"/><rect x="30" y="68" width="20" height="10" rx="4" fill="#607080"/><rect x="22" y="62" width="36" height="8" rx="4" fill="#8898a8"/><path d="M18 20 Q18 60 40 60 Q62 60 62 20 Z" fill="#a8b8c8"/><path d="M18 20 Q18 48 40 52 Q62 48 62 20 Z" fill="#d0e0f0"/><rect x="14" y="16" width="52" height="8" rx="4" fill="#8898a8"/><rect x="10" y="20" width="12" height="18" rx="6" fill="#a8b8c8"/><rect x="58" y="20" width="12" height="18" rx="6" fill="#a8b8c8"/><circle cx="40" cy="36" r="9" fill="white" opacity="0.5"/><polygon points="40,28 42.5,35 50,35 44,39.5 46,47 40,43 34,47 36,39.5 30,35 37.5,35" fill="white" opacity="0.9"/></svg>`,
+        trophy: '',
     },
     {
         id: 'gold', name: 'Золотая', minXP: 600, color: '#ffc800',
         barColor: 'linear-gradient(90deg,#e0a800,#ffe066)',
         bannerBg: 'linear-gradient(160deg,#3a2e00,#0f1419)',
-        trophy: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="82" rx="22" ry="6" fill="#3a2a00" opacity="0.6"/><rect x="30" y="68" width="20" height="10" rx="4" fill="#a07800"/><rect x="22" y="62" width="36" height="8" rx="4" fill="#c89800"/><path d="M18 20 Q18 60 40 60 Q62 60 62 20 Z" fill="#e0a800"/><path d="M18 20 Q18 48 40 52 Q62 48 62 20 Z" fill="#ffe066"/><rect x="14" y="16" width="52" height="8" rx="4" fill="#c89800"/><rect x="10" y="20" width="12" height="20" rx="6" fill="#e0a800"/><rect x="58" y="20" width="12" height="20" rx="6" fill="#e0a800"/><circle cx="40" cy="36" r="10" fill="#fff8d0" opacity="0.6"/><polygon points="40,26 43,33 51,33 45,38 47,46 40,41 33,46 35,38 29,33 37,33" fill="#fff8d0"/></svg>`,
+        trophy: '',
     },
     {
         id: 'sapphire', name: 'Сапфировая', minXP: 1000, color: '#1cb0f6',
         barColor: 'linear-gradient(90deg,#0d80c0,#60d0ff)',
         bannerBg: 'linear-gradient(160deg,#002a4a,#0f1419)',
-        trophy: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="82" rx="22" ry="6" fill="#001a3a" opacity="0.6"/><rect x="30" y="68" width="20" height="10" rx="4" fill="#0050a0"/><rect x="22" y="62" width="36" height="8" rx="4" fill="#0080c8"/><path d="M18 20 Q18 60 40 60 Q62 60 62 20 Z" fill="#0d80c0"/><path d="M18 20 Q18 48 40 52 Q62 48 62 20 Z" fill="#60d0ff"/><rect x="14" y="16" width="52" height="8" rx="4" fill="#0070b0"/><rect x="10" y="20" width="12" height="20" rx="6" fill="#0d80c0"/><rect x="58" y="20" width="12" height="20" rx="6" fill="#0d80c0"/><polygon points="40,24 46,32 54,32 48,38 50,46 40,42 30,46 32,38 26,32 34,32" fill="#a0e8ff" opacity="0.9"/><circle cx="40" cy="14" r="6" fill="#60d0ff"/></svg>`,
+        trophy: '',
     },
     {
         id: 'obsidian', name: 'Обсидиановая', minXP: 3000, color: '#ff4b4b',
         barColor: 'linear-gradient(90deg,#c00,#ff8060)',
         bannerBg: 'linear-gradient(160deg,#2a0000,#0f1419)',
-        trophy: `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg"><ellipse cx="40" cy="82" rx="22" ry="6" fill="#1a0000" opacity="0.7"/><rect x="30" y="68" width="20" height="10" rx="4" fill="#3a0000"/><rect x="22" y="62" width="36" height="8" rx="4" fill="#5a0808"/><path d="M18 20 Q18 60 40 60 Q62 60 62 20 Z" fill="#1a0808"/><path d="M18 20 Q18 48 40 52 Q62 48 62 20 Z" fill="#3a1010"/><rect x="14" y="16" width="52" height="8" rx="4" fill="#4a0808"/><path d="M30 30 L38 38 L32 46" stroke="#ff4b4b" stroke-width="1.5" fill="none" opacity="0.8"/><path d="M50 28 L44 36 L48 44" stroke="#ff8060" stroke-width="1.5" fill="none" opacity="0.8"/><circle cx="40" cy="38" r="5" fill="#ff4b4b" opacity="0.25"/><circle cx="40" cy="10" r="9" fill="#1a0808" stroke="#ff4b4b" stroke-width="1.5"/><polygon points="40,1 43.5,7 51,5 47,12 52,17 40,14 28,17 33,12 29,5 36.5,7" fill="#ff4b4b" opacity="0.9"/></svg>`,
+        trophy: '',
     },
 ];
+
+LEAGUES.forEach((league, index) => { league.trophy = leagueTrophySvg(league, index); });
 
 function getCurrentLeague() {
     let league = LEAGUES[0];
@@ -4036,10 +4078,18 @@ function renderLeagueScreen() {
     const leagueBanner  = document.querySelector('#league .page-header')
     const leagueName    = document.querySelector('#league .page-header h1')
     const leagueXP      = document.querySelector('#league .page-header h3')
-    const trophyImg     = document.querySelector('#league .page-header img')
+    let trophyHolder    = document.querySelector('#league .page-header .league-trophy-lg')
+    if (!trophyHolder) {
+        const oldImg = document.querySelector('#league .page-header img')
+        if (oldImg) {
+            trophyHolder = document.createElement('div')
+            trophyHolder.className = 'league-trophy-lg'
+            oldImg.replaceWith(trophyHolder)
+        }
+    }
 
     leagueBanner.style.background = cur.bannerBg;
-    trophyImg.innerHTML = cur.trophy;
+    if (trophyHolder) trophyHolder.innerHTML = cur.trophy;
     leagueName.textContent = cur.name + ' лига';
     leagueName.style.color = cur.color;
     leagueXP.textContent = next
@@ -4052,12 +4102,12 @@ function renderLeagueScreen() {
         document.getElementById('league-bar').style.width = pct + '%';
         document.getElementById('league-bar').style.background = cur.barColor;
         document.getElementById('league-pct').textContent = pct + '%';
-        document.getElementById('league-next-label').textContent = 'До ' + next.name.toLowerCase() + ' лиги: ' + Math.max(0, next.minXP - xp) + ' XP';
+        document.getElementById('league-next-label').textContent = 'До ' + (LEAGUE_GENITIVE[next.id] || next.name).toLowerCase() + ' лиги: ' + Math.max(0, next.minXP - xp) + ' XP';
     } else {
         document.getElementById('league-bar').style.width = '100%';
         document.getElementById('league-bar').style.background = cur.barColor;
         document.getElementById('league-pct').textContent = '100%';
-        document.getElementById('league-next-label').textContent = '🏅 Высшая лига достигнута!';
+        document.getElementById('league-next-label').innerHTML = `${iconSvg('trophy')} Высшая лига достигнута!`;
     }
     const list = document.getElementById('all-leagues');
     list.innerHTML = LEAGUES.map((l, i) => {
@@ -4066,11 +4116,11 @@ function renderLeagueScreen() {
         const isLocked = i > curIdx;
         const badge = isCur
             ? '<span class="league-badge badge-current">ТЕКУЩАЯ</span>'
-            : isDone ? '<span class="league-badge badge-done">✓ ПРОЙДЕНА</span>'
-                : '<span class="league-badge badge-locked">🔒 ' + l.minXP + ' XP</span>';
+            : isDone ? '<span class="league-badge badge-done"><span data-icon="check"></span> ПРОЙДЕНА</span>'
+                : `<span class="league-badge badge-locked"><span data-icon="lock"></span> ${l.minXP} XP</span>`;
         return `
-      <div class="league-row ${isCur ? 'current' : ''} ${isLocked ? 'locked-league' : ''}">
-        <div class="league-trophy-sm" style="filter:drop-shadow(0 2px 8px ${l.color}66)">${l.trophy}</div>
+      <div class="league-row ${isCur ? 'current' : ''} ${isLocked ? 'locked-league' : ''}" style="--league-tint:${l.color}">
+        <div class="league-trophy-sm">${l.trophy}</div>
         <div class="league-info">
           <div class="league-row-name" style="color:${isCur ? l.color : isLocked ? 'var(--text-muted)' : 'var(--text)'}">${l.name}</div>
           <div class="league-row-req">${l.minXP === 0 ? 'Начальная лига' : 'от ' + l.minXP + ' XP'}</div>
@@ -4078,6 +4128,7 @@ function renderLeagueScreen() {
         ${badge}
       </div>`;
     }).join('');
+    renderIcons(list);
 }
 
 
@@ -4497,16 +4548,27 @@ function renderDevBadgeIfNeeded() {
 
 // ─── LEADERBOARD ─────────────────────────────────────────────────────────────
 const LB_BOTS = [
-    { name: 'PascalMaster', username: 'pascal_pro', xp: 2840, ava: '🤖' },
-    { name: 'CodeDragon', username: 'c0d3dragon', xp: 2310, ava: '🐲' },
-    { name: 'AlgoKing', username: 'algoking99', xp: 1980, ava: '👑' },
-    { name: 'ByteNinja', username: 'byte_ninja', xp: 1650, ava: '🥷' },
-    { name: 'StackFox', username: 'stack_fox', xp: 1320, ava: '🦊' },
-    { name: 'VarGhost', username: 'var_ghost', xp: 980, ava: '👻' },
-    { name: 'LoopWizard', username: 'loopwiz', xp: 740, ava: '🧙' },
-    { name: 'DebugRaccoon', username: 'debug_rac', xp: 510, ava: '🦝' },
-    { name: 'NullPointer', username: 'null_ptr', xp: 280, ava: '💀' },
+    { name: 'PascalMaster', username: 'pascal_pro', xp: 2840, avatarIcon: 'bot', tint: '#1cb0f6' },
+    { name: 'CodeDragon', username: 'c0d3dragon', xp: 2310, avatarIcon: 'dragon', tint: '#58cc02' },
+    { name: 'AlgoKing', username: 'algoking99', xp: 1980, avatarIcon: 'crown', tint: '#ffc800' },
+    { name: 'ByteNinja', username: 'byte_ninja', xp: 1650, avatarIcon: 'ninja', tint: '#b06cff' },
+    { name: 'StackFox', username: 'stack_fox', xp: 1320, avatarIcon: 'fox', tint: '#ff8c3a' },
+    { name: 'VarGhost', username: 'var_ghost', xp: 980, avatarIcon: 'ghost', tint: '#9fb4c8' },
+    { name: 'LoopWizard', username: 'loopwiz', xp: 740, avatarIcon: 'wizard', tint: '#4fd1c5' },
+    { name: 'DebugRaccoon', username: 'debug_rac', xp: 510, avatarIcon: 'raccoon', tint: '#c0a080' },
+    { name: 'NullPointer', username: 'null_ptr', xp: 280, avatarIcon: 'skull', tint: '#8b95a1' },
 ];
+
+function medalSvg(rank) {
+    const colors = { 1: ['#ffe7a0', '#c98f00'], 2: ['#e8f2fa', '#7b8b9a'], 3: ['#f3bb85', '#9a5623'] };
+    const [light, dark] = colors[rank];
+    return `<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <path d="M9 3h5l3 12-5-3L9 3ZM23 3h-5l-3 12 5-3 3-9Z" fill="${dark}"/>
+  <circle cx="16" cy="20" r="10" fill="${dark}" stroke="${light}" stroke-width="1.5"/>
+  <circle cx="16" cy="20" r="7.5" fill="${light}" opacity=".9"/>
+  <text x="16" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="${dark}">${rank}</text>
+</svg>`;
+}
 
 function escapeHtml(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -4514,26 +4576,32 @@ function escapeHtml(s) {
 
 function renderLeaderboard() {
     const myName = profileData.name || 'Ты';
-    const myEntry = { name: myName, username: profileData.username || 'me', xp, ava: null, isMe: true };
+    const myEntry = { name: myName, username: profileData.username || 'me', xp, avatarIcon: 'person', tint: '#9B59B6', isMe: true };
     const all = [...LB_BOTS, myEntry].sort((a, b) => b.xp - a.xp);
     const myRank = all.findIndex(e => e.isMe) + 1;
+    const headerTitle = document.querySelector('#leaderboard .page-header h1');
+    if (headerTitle) headerTitle.textContent = 'Таблица лидеров';
     document.querySelector('#leaderboard .page-header h3').textContent = `Твоё место: #${myRank} из ${all.length}`;
 
-    const medals = ['🥇', '🥈', '🥉'];
-    document.getElementById('lb-list').innerHTML = all.map((e, i) => {
+    const list = document.getElementById('lb-list');
+    list.innerHTML = all.map((e, i) => {
         const rank = i + 1;
         const cls = e.isMe ? 'me' : rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
-        const medal = medals[i] || rank;
+        const medal = rank <= 3 ? medalSvg(rank) : String(rank);
+        const avatar = e.isMe && _avaImg
+            ? '<canvas id="lb-me-canvas" width="42" height="42" style="width:42px;height:42px;border-radius:50%;"></canvas>'
+            : `<span class="lb-avatar" style="--avatar-tint:${e.tint || '#8b95a1'}"><span data-icon="${e.avatarIcon || 'person'}"></span></span>`;
         return `<div class="lb-row ${cls}">
       <div class="lb-rank">${medal}</div>
-      <div class="lb-ava">${e.isMe && _avaImg ? `<canvas id="lb-me-canvas" width="42" height="42" style="width:42px;height:42px;border-radius:50%;"></canvas>` : `<span style="font-size:20px;">${e.ava || '👤'}</span>`}</div>
+      <div class="lb-ava">${avatar}</div>
       <div class="lb-info">
         <div class="lb-name">${escapeHtml(e.name)}${e.isMe ? ' <span style="color:var(--secondary);font-size:10px;">ВЫ</span>' : ''}</div>
         <div class="lb-sub">@${escapeHtml(e.username)}</div>
       </div>
-      <div class="lb-xp">⚡${e.xp}</div>
+      <div class="lb-xp"><span data-icon="bolt"></span>${e.xp}</div>
     </div>`;
     }).join('');
+    renderIcons(list);
     // Draw user photo on lb canvas
     if (_avaImg) {
         requestAnimationFrame(() => {
