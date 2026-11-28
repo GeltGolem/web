@@ -1743,25 +1743,33 @@ button,
     flex-shrink: 0;
 }
 
-.league-trophy-sm svg {
+.league-trophy-sm img,
+.league-trophy-lg img {
     width: 100%;
     height: 100%;
+    object-fit: contain;
     display: block;
-    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55));
+    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5));
 }
 
 .league-trophy-lg {
-    width: 96px;
-    height: 104px;
+    width: 104px;
+    height: 116px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
-.league-trophy-lg svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+.league-season-timer {
+    position: absolute;
+    bottom: 12px;
+    left: 16px;
+    right: 16px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: .4px;
 }
 
 .league-badge .ui-icon,
@@ -1798,6 +1806,14 @@ button,
     color: var(--text-muted);
     margin-top: 2px;
     font-weight: 700;
+}
+
+.league-bonus {
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--league-tint, var(--gold));
+    line-height: 1.3;
 }
 
 .league-badge {
@@ -3168,6 +3184,198 @@ body {
     color: var(--gold);
 }
 
+.lb-row {
+    cursor: pointer;
+}
+
+.lb-row:active {
+    transform: scale(.985);
+}
+
+.lb-zone {
+    margin: 12px 0 8px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: .6px;
+    border: 1px solid currentColor;
+}
+
+.lb-zone.up {
+    color: #58cc02;
+    background: rgba(88, 204, 2, .1);
+}
+
+.lb-zone.hold {
+    color: var(--secondary);
+    background: rgba(28, 176, 246, .08);
+}
+
+.lb-zone.down {
+    color: #ff4b4b;
+    background: rgba(255, 75, 75, .1);
+}
+
+.rival-cover {
+    position: relative;
+    height: 132px;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    padding: 12px;
+    margin-bottom: 12px;
+}
+
+.rival-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, .05), rgba(8, 12, 16, .72));
+    pointer-events: none;
+}
+
+.rival-cover-rune {
+    position: absolute;
+    right: -18px;
+    top: -44px;
+    width: 170px;
+    height: 170px;
+    opacity: .28;
+    color: var(--cover-accent, #fff);
+}
+
+.rival-cover-rune .ui-icon {
+    width: 100%;
+    height: 100%;
+    color: inherit;
+}
+
+.rival-cover-user {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.rival-ava {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid var(--avatar-tint, #fff);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+}
+
+.rival-ava .ui-icon {
+    width: 26px;
+    height: 26px;
+    color: var(--avatar-tint, #fff);
+}
+
+.rival-cover-user strong {
+    display: block;
+    font-size: 17px;
+    font-weight: 900;
+    color: #fff;
+}
+
+.rival-cover-user small {
+    display: block;
+    font-size: 11px;
+    color: #c4ced9;
+}
+
+.rival-league {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 14px;
+    background: var(--surface-light);
+}
+
+.rival-league img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+}
+
+.rival-league strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 900;
+}
+
+.rival-league small {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+.rival-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.rival-stats div {
+    background: var(--surface-light);
+    border-radius: 12px;
+    padding: 8px 4px;
+    text-align: center;
+}
+
+.rival-stats b {
+    display: block;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.rival-stats span {
+    display: block;
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.rival-label {
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin: 12px 0 6px;
+}
+
+.rival-value {
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.rival-achievements {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.rival-achievements span {
+    background: rgba(255, 200, 0, .12);
+    border: 1px solid rgba(255, 200, 0, .32);
+    color: var(--gold);
+    border-radius: 10px;
+    padding: 5px 8px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
 #leaderboard .page-header {
     height: 200px;
     min-height: 200px;
@@ -3190,7 +3398,7 @@ body {
 }
 
 #leaderboard .pageContent {
-    padding-top: 8px;
+    padding-top: 14px;
     margin-top: -24px;
 }
 

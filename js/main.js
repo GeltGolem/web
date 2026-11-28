@@ -1,10 +1,10 @@
 import { PASCAL_MODULES, JS_MODULES, PY_MODULES, CS_MODULES, CPP_MODULES } from './courses.js';
 import MascotController from './mascot.js';
-import { GLOSSARY, linkTerms } from './glossary.js?v=20261128m';
+import { GLOSSARY, linkTerms } from './glossary.js?v=20261128n';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let xp = 0;
-let hearts = 3;
+let hearts = 5;
 let currentModuleIdx = 0;
 let currentLessonIdx = 0;
 let currentQIdx = 0;
@@ -41,6 +41,7 @@ let perfectLessons = [
 let perfectTests = [false, false, false, false, false];
 let trophyScores = [0, 0, 0, 0, 0];
 let lessonRunXP = 0;
+let freeHintUsed = false;
 let trophyRunXP = 0;
 let trophyFirstAttempt = true;
 let lessonStartTs = 0;
@@ -159,7 +160,7 @@ function loadState() {
         let d;
         try { d = JSON.parse(raw); } catch (e) { return; }
         if (d.xp !== undefined) xp = d.xp;
-        if (d.hearts !== undefined) hearts = Math.min(d.hearts, 3);
+        if (d.hearts !== undefined) hearts = Math.min(d.hearts, maxHearts());
         if (d.lessonCompleted) {
             // migrate old flat array to new nested
             if (Array.isArray(d.lessonCompleted) && !Array.isArray(d.lessonCompleted[0])) {
@@ -1768,6 +1769,7 @@ const TITLES = [
     { id: 'perfectionist', icon: '<span data-icon="rune3"></span>', name: 'Перфекционист', req: 'Пройди все уроки без ошибок', reqXP: 0, check: () => MODULES.every((m, mi) => m.lessons.every((_, i) => perfectLessons[mi][i])) },
     { id: 'legend', icon: '<span data-icon="shard"></span>', name: 'Легенда', req: '500 XP', reqXP: 500, check: () => xp >= 500 },
     { id: 'star', icon: '<span data-icon="runeLit"></span>', name: 'Звезда', req: '1000 XP', reqXP: 1000, check: () => xp >= 1000 },
+    { id: 'obsidian_lord', icon: '<span data-icon="runeLit"></span>', name: 'Обсидиановый Владыка', req: 'Достигни Обсидиановой лиги', reqXP: 3000, check: () => getCurrentLeague().id === 'obsidian' },
     { id: 'dev_blood', icon: '<span data-icon="rune"></span>', name: 'Основатель', req: '🔒 Только для разрабов', reqXP: 0, check: () => unlockedSecrets.has(8), neon: 'blood', secret: true },
     { id: 'dev_tech', icon: '<span data-icon="rune2"></span>', name: 'Разработчик', req: '🔒 Только для разрабов', reqXP: 0, check: () => unlockedSecrets.has(7), neon: 'tech', secret: true },
 ];
@@ -1856,10 +1858,14 @@ function dateKey(date) {
 function currentStreak() {
     const now = new Date();
     let streak = 0;
+    let shielded = false;
     for (let i = 0; i < 30; i++) {
         const date = new Date(now);
         date.setDate(now.getDate() - i);
-        if (!(dailyStats.history[dateKey(date)] > 0)) break;
+        if (!(dailyStats.history[dateKey(date)] > 0)) {
+            if (i < 7 && !shielded && getCurrentLeague().streakShield) { shielded = true; continue; }
+            break;
+        }
         streak++;
     }
     return streak;
@@ -2283,10 +2289,11 @@ function startLesson(idx) {
     resetCombo();
     xp = Math.max(0, xp - lessonRunXP);
     lessonRunXP = 0;
+    freeHintUsed = false;
     lessonStartTs = Date.now();
     currentLessonIdx = idx;
     currentQIdx = 0;
-    hearts = 3;
+    hearts = maxHearts();
     lessonErrors = 0;
     errorQuestions = [];
     isReviewMode = false;
@@ -2311,7 +2318,7 @@ function startLesson(idx) {
             <div class="progress-track">
                 <div class="progress-fill" id="prog" style="width: 0%;"></div>
             </div>
-            <div class="hearts-lesson">❤️ <span id="h-lesson">3</span></div>
+            <div class="hearts-lesson">❤️ <span id="h-lesson">${hearts}</span></div>
         `
     }
     lessonIntroPending = profileData.level === 'zero';
@@ -2362,10 +2369,11 @@ function startIntroLesson() {
     resetCombo();
     xp = Math.max(0, xp - lessonRunXP);
     lessonRunXP = 0;
+    freeHintUsed = false;
     lessonStartTs = Date.now();
     currentLessonIdx = -1;
     currentQIdx = 0;
-    hearts = 3;
+    hearts = maxHearts();
     lessonErrors = 0;
     errorQuestions = [];
     isReviewMode = false;
@@ -2380,7 +2388,7 @@ function startIntroLesson() {
             <div class="progress-track">
                 <div class="progress-fill" id="prog" style="width: 0%;"></div>
             </div>
-            <div class="hearts-lesson">❤️ <span id="h-lesson">3</span></div>
+            <div class="hearts-lesson">❤️ <span id="h-lesson">${hearts}</span></div>
         `
     }
     window.changePage('lesson', 'intro')
@@ -2404,15 +2412,19 @@ function resetUI() {
 }
 
 function addLessonXP(gain) {
-    xp += gain;
-    lessonRunXP += gain;
+    const total = Math.round(gain * xpMultiplier());
+    xp += total;
+    lessonRunXP += total;
     saveState();
+    return total;
 }
 
 function addTrophyXP(gain) {
-    xp += gain;
-    trophyRunXP += gain;
+    const total = Math.round(gain * xpMultiplier());
+    xp += total;
+    trophyRunXP += total;
     saveState();
+    return total;
 }
 
 function restartLesson() {
@@ -2799,17 +2811,20 @@ function renderQuestion() {
         ? `<div class="review-banner">🔁 Исправь ошибку! ${currentQIdx + 1} из ${total}</div>`
         : '';
 
-    const spoiler = (cls, label, text) => text
-        ? `<div class="spoiler ${cls}">
-             <button type="button" class="spoiler-head" aria-expanded="false">
+    const spoiler = (cls, label, text, open = false) => text
+        ? `<div class="spoiler ${cls}${open ? ' open' : ''}">
+             <button type="button" class="spoiler-head" aria-expanded="${open}">
                <span>${label}</span><span class="spoiler-arrow" aria-hidden="true">▾</span>
              </button>
              <div class="spoiler-body"><div class="spoiler-clip"><div class="spoiler-content">${linkTerms(text)}</div></div></div>
            </div>`
         : '';
 
+    const hint = hintTextFor(q);
+    const freeHint = !!getCurrentLeague().freeHint && currentQIdx === 0 && !freeHintUsed && !isReviewMode && !!hint;
+    if (freeHint) freeHintUsed = true;
     const theoryBlock = spoiler('spoiler-theory', `${iconSvg('book')} Теория урока`, theoryTextFor(q));
-    const noteBlock = spoiler('spoiler-note', `${iconSvg('bulb')} Подсказка`, hintTextFor(q));
+    const noteBlock = spoiler('spoiler-note', `${iconSvg('bulb')} Подсказка${freeHint ? ' · бесплатная' : ''}`, hint, freeHint);
 
     const answerBlock = isPractice
         ? `<div class="practice-card">
@@ -3108,7 +3123,8 @@ function _finishLesson() {
     recordLessonDone();
     const row = LESSON_XP_BY_LANG[currentLang][mi];
     const prev = Number(row[li]) || 0;
-    const target = lessonRunXP + 20 + (isPerfect && !wasPerfect ? 10 : 0);
+    const completion = Math.round(20 * xpMultiplier());
+    const target = lessonRunXP + completion + (isPerfect && !wasPerfect ? 10 : 0);
     const finalXP = Math.max(prev, target);
     const delta = finalXP - prev - lessonRunXP;
     xp = Math.max(0, xp + delta);
@@ -3136,7 +3152,7 @@ function nextQuestion() {
         isReviewMode = true;
         reviewRound = 1;
         currentQIdx = 0;
-        hearts = Math.min(hearts + 1, 3);
+        hearts = Math.min(hearts + 1, maxHearts());
         updateStats();
         _showReviewTransition(errorQuestions.length, 1);
     } else if (isReviewMode) {
@@ -3365,7 +3381,7 @@ function showTrophyResult() {
         trophyTestDone[mi] = true;
         trophyScores[mi] = Math.max(prevScore, pct);
         if (trophyErrors === 0) perfectTests[mi] = true;
-        bonusXP = trophyFirstAttempt ? m.xpReward : Math.round(m.xpReward * Math.max(0, pct - prevScore) / 100);
+        bonusXP = trophyFirstAttempt ? Math.round(m.xpReward * xpMultiplier()) : Math.round(m.xpReward * Math.max(0, pct - prevScore) / 100 * xpMultiplier());
         if (!trophyFirstAttempt) xp = Math.max(0, xp - trophyRunXP);
         trophyRunXP = 0;
         xp += bonusXP;
@@ -4008,76 +4024,52 @@ const LEAGUE_GENITIVE = {
     sapphire: 'Сапфировой', obsidian: 'Обсидиановой', diamond: 'Алмазной', ruby: 'Рубиновой'
 };
 
-const LEAGUE_SHADES = {
-    stone: { hi: '#d6e2ec', lo: '#46525f' },
-    bronze: { hi: '#f1bb82', lo: '#734017' },
-    silver: { hi: '#f2f7fc', lo: '#66737f' },
-    gold: { hi: '#ffe89a', lo: '#876100' },
-    sapphire: { hi: '#a9e6ff', lo: '#0b5688' },
-    obsidian: { hi: '#ff9d80', lo: '#640c0c' }
+const LEAGUE_PERKS = {
+    stone: { bonus: 'Базовая лига (стандартный XP)', xpBonus: 0 },
+    bronze: { bonus: '+5% к получаемому XP за уроки', xpBonus: 5 },
+    silver: { bonus: '+10% к XP + 1 бесплатная подсказка в уроке', xpBonus: 10, freeHint: true },
+    gold: { bonus: '+15% к XP + максимум 6 HP вместо 5', xpBonus: 15, maxHp: 6 },
+    sapphire: { bonus: '+20% к XP + защита серии (1 день пропуска в неделю)', xpBonus: 20, streakShield: true },
+    obsidian: { bonus: '+30% к XP + эксклюзивный титул', xpBonus: 30 }
 };
-
-function leagueTrophySvg(l, i) {
-    const shade = LEAGUE_SHADES[l.id] || { hi: l.color, lo: l.color };
-    const rune = NODE_RUNES[['fehu', 'ansuz', 'raido', 'kenaz', 'algiz', 'othala'][i]] || NODE_RUNES.fehu;
-    const fill = `url(#cup-${l.id})`;
-    return `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs><linearGradient id="cup-${l.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade.hi}"/><stop offset=".5" stop-color="${l.color}"/><stop offset="1" stop-color="${shade.lo}"/></linearGradient></defs>
-  <ellipse cx="40" cy="84" rx="22" ry="4" fill="#000" opacity=".38"/>
-  <path d="M27 76h26v6H27z" fill="${shade.lo}" stroke="${shade.hi}" stroke-width="1"/>
-  <path d="M21 69h38v8H21z" fill="${fill}" stroke="${shade.hi}" stroke-width="1"/>
-  <path d="M36 55h8v14h-8z" fill="${fill}" stroke="${shade.hi}" stroke-width="1"/>
-  <path d="M21 20 Q21 51 40 57 Q59 51 59 20 Z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.4"/>
-  <ellipse cx="40" cy="20" rx="19" ry="4.5" fill="${shade.lo}" stroke="${shade.hi}" stroke-width="1.4"/>
-  <ellipse cx="40" cy="19" rx="15" ry="2.8" fill="${shade.hi}" opacity=".55"/>
-  <path d="M21 24 C11 22 11 38 25 41" fill="none" stroke="${l.color}" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M59 24 C69 22 69 38 55 41" fill="none" stroke="${l.color}" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M26 24 Q28 42 36 50" fill="none" stroke="${shade.hi}" stroke-width="2.4" stroke-linecap="round" opacity=".72"/>
-  <circle cx="40" cy="37" r="10.5" fill="#0b0f14" opacity=".34" stroke="${shade.hi}" stroke-width=".9"/>
-  <g transform="translate(31 28) scale(.75)" fill="none" stroke="${shade.hi}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${rune}"/></g>
-</svg>`;
-}
 
 const LEAGUES = [
     {
         id: 'stone', name: 'Каменная', minXP: 0, color: '#7a8a9a',
         barColor: 'linear-gradient(90deg,#7a8a9a,#aab8c2)',
         bannerBg: 'linear-gradient(160deg,#2a3a4a,#0f1419)',
-        trophy: '',
     },
     {
         id: 'bronze', name: 'Бронзовая', minXP: 100, color: '#cd7f32',
         barColor: 'linear-gradient(90deg,#cd7f32,#e8a96a)',
         bannerBg: 'linear-gradient(160deg,#3a2010,#0f1419)',
-        trophy: '',
     },
     {
         id: 'silver', name: 'Серебряная', minXP: 300, color: '#a8b8c8',
         barColor: 'linear-gradient(90deg,#8898a8,#d0e0f0)',
         bannerBg: 'linear-gradient(160deg,#1e2e3e,#0f1419)',
-        trophy: '',
     },
     {
         id: 'gold', name: 'Золотая', minXP: 600, color: '#ffc800',
         barColor: 'linear-gradient(90deg,#e0a800,#ffe066)',
         bannerBg: 'linear-gradient(160deg,#3a2e00,#0f1419)',
-        trophy: '',
     },
     {
         id: 'sapphire', name: 'Сапфировая', minXP: 1000, color: '#1cb0f6',
         barColor: 'linear-gradient(90deg,#0d80c0,#60d0ff)',
         bannerBg: 'linear-gradient(160deg,#002a4a,#0f1419)',
-        trophy: '',
     },
     {
         id: 'obsidian', name: 'Обсидиановая', minXP: 3000, color: '#ff4b4b',
         barColor: 'linear-gradient(90deg,#c00,#ff8060)',
         bannerBg: 'linear-gradient(160deg,#2a0000,#0f1419)',
-        trophy: '',
     },
 ];
 
-LEAGUES.forEach((league, index) => { league.trophy = leagueTrophySvg(league, index); });
+LEAGUES.forEach(league => {
+    Object.assign(league, LEAGUE_PERKS[league.id] || LEAGUE_PERKS.stone);
+    league.icon = 'img/leagues/' + league.id + '.webp';
+});
 
 function getCurrentLeague() {
     let league = LEAGUES[0];
@@ -4088,6 +4080,29 @@ function getCurrentLeague() {
 }
 
 function getLeagueIndex(id) { return LEAGUES.findIndex(l => l.id === id); }
+
+function xpMultiplier() { return 1 + (getCurrentLeague().xpBonus || 0) / 100; }
+
+function maxHearts() { return getCurrentLeague().maxHp || 5; }
+
+function seasonEndDate() {
+    const now = new Date();
+    const end = new Date(now);
+    end.setHours(0, 0, 0, 0);
+    end.setDate(end.getDate() + ((8 - end.getDay()) % 7 || 7));
+    return end;
+}
+
+function updateLeagueTimer() {
+    const el = document.querySelector('#league .league-season-timer');
+    if (!el) return;
+    const diff = Math.max(0, seasonEndDate().getTime() - Date.now());
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor(diff / 3600000) % 24;
+    const minutes = Math.floor(diff / 60000) % 60;
+    const seconds = Math.floor(diff / 1000) % 60;
+    el.textContent = `До конца сезона: ${days}д ${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
 
 function renderLeagueScreen() {
     const cur = getCurrentLeague();
@@ -4108,7 +4123,13 @@ function renderLeagueScreen() {
     }
 
     leagueBanner.style.background = cur.bannerBg;
-    if (trophyHolder) trophyHolder.innerHTML = cur.trophy;
+    if (trophyHolder) trophyHolder.innerHTML = `<img src="${cur.icon}" alt="">`;
+    if (!document.querySelector('#league .league-season-timer')) {
+        const timer = document.createElement('div')
+        timer.className = 'league-season-timer'
+        leagueBanner.appendChild(timer)
+    }
+    updateLeagueTimer()
     leagueName.textContent = cur.name + ' лига';
     leagueName.style.color = cur.color;
     leagueXP.textContent = next
@@ -4121,7 +4142,7 @@ function renderLeagueScreen() {
         document.getElementById('league-bar').style.width = pct + '%';
         document.getElementById('league-bar').style.background = cur.barColor;
         document.getElementById('league-pct').textContent = pct + '%';
-        document.getElementById('league-next-label').textContent = 'До ' + (LEAGUE_GENITIVE[next.id] || next.name).toLowerCase() + ' лиги: ' + Math.max(0, next.minXP - xp) + ' XP';
+        document.getElementById('league-next-label').textContent = 'До ' + (LEAGUE_GENITIVE[next.id] || next.name) + ' лиги: ' + Math.max(0, next.minXP - xp) + ' XP';
     } else {
         document.getElementById('league-bar').style.width = '100%';
         document.getElementById('league-bar').style.background = cur.barColor;
@@ -4139,10 +4160,11 @@ function renderLeagueScreen() {
                 : `<span class="league-badge badge-locked"><span data-icon="lock"></span> ${l.minXP} XP</span>`;
         return `
       <div class="league-row ${isCur ? 'current' : ''} ${isLocked ? 'locked-league' : ''}" style="--league-tint:${l.color}">
-        <div class="league-trophy-sm">${l.trophy}</div>
+        <div class="league-trophy-sm"><img src="${l.icon}" alt=""></div>
         <div class="league-info">
           <div class="league-row-name" style="color:${isCur ? l.color : isLocked ? 'var(--text-muted)' : 'var(--text)'}">${l.name}</div>
           <div class="league-row-req">${l.minXP === 0 ? 'Начальная лига' : 'от ' + l.minXP + ' XP'}</div>
+          <div class="league-bonus">${l.bonus}</div>
         </div>
         ${badge}
       </div>`;
@@ -4566,6 +4588,8 @@ function renderDevBadgeIfNeeded() {
 }
 
 // ─── LEADERBOARD ─────────────────────────────────────────────────────────────
+let leaderboardEntries = [];
+
 const LB_BOTS = [
     { name: 'PascalMaster', username: 'pascal_pro', xp: 2840, avatarIcon: 'bot', tint: '#1cb0f6' },
     { name: 'CodeDragon', username: 'c0d3dragon', xp: 2310, avatarIcon: 'dragon', tint: '#58cc02' },
@@ -4603,14 +4627,21 @@ function renderLeaderboard() {
     document.querySelector('#leaderboard .page-header h3').textContent = `Твоё место: #${myRank} из ${all.length}`;
 
     const list = document.getElementById('lb-list');
-    list.innerHTML = all.map((e, i) => {
+    leaderboardEntries = all;
+    const zone = (label, cls) => `<div class="lb-zone ${cls}">${label}</div>`;
+    const relegation = getCurrentLeague().id !== 'stone';
+    let html = '';
+    all.forEach((e, i) => {
         const rank = i + 1;
+        if (rank === 1) html += zone('▲ ЗОНА ПОВЫШЕНИЯ · награда: кубок следующей лиги', 'up');
+        if (rank === 4) html += zone('ЗОНА УДЕРЖАНИЯ ЛИГИ', 'hold');
+        if (rank === 8 && relegation) html += zone('▼ ЗОНА ВЫЛЕТА', 'down');
         const cls = e.isMe ? 'me' : rank === 1 ? 'top1' : rank === 2 ? 'top2' : rank === 3 ? 'top3' : '';
         const medal = rank <= 3 ? medalSvg(rank) : String(rank);
         const avatar = e.isMe && _avaImg
             ? '<canvas id="lb-me-canvas" width="42" height="42" style="width:42px;height:42px;border-radius:50%;"></canvas>'
             : `<span class="lb-avatar" style="--avatar-tint:${e.tint || '#8b95a1'}"><span data-icon="${e.avatarIcon || 'person'}"></span></span>`;
-        return `<div class="lb-row ${cls}">
+        html += `<div class="lb-row ${cls}" data-rival="${i}" onclick="openRivalProfile(${i})">
       <div class="lb-rank">${medal}</div>
       <div class="lb-ava">${avatar}</div>
       <div class="lb-info">
@@ -4619,7 +4650,8 @@ function renderLeaderboard() {
       </div>
       <div class="lb-xp"><span data-icon="bolt"></span>${e.xp}</div>
     </div>`;
-    }).join('');
+    });
+    list.innerHTML = html;
     renderIcons(list);
     // Draw user photo on lb canvas
     if (_avaImg) {
@@ -4640,6 +4672,60 @@ function renderLeaderboard() {
         });
     }
 }
+
+function leagueForXP(value) {
+    for (let i = LEAGUES.length - 1; i >= 0; i--) {
+        if (value >= LEAGUES[i].minXP) return LEAGUES[i];
+    }
+    return LEAGUES[0];
+}
+
+function openRivalProfile(index) {
+    const entry = leaderboardEntries[index];
+    if (!entry) return;
+    const league = leagueForXP(entry.xp);
+    const lessons = Math.min(50, Math.round(entry.xp / 14));
+    const accuracy = Math.min(99, 68 + (index * 7) % 27);
+    const streak = 1 + (index * 3) % 14;
+    const language = ['JavaScript', 'Pascal', 'Python', 'C#', 'C++'][index % 5];
+    const achievements = [...ACHIEVEMENTS.modules, ...ACHIEVEMENTS.xp, ...ACHIEVEMENTS.streak]
+        .filter((_, i) => i % 3 === index % 3).slice(0, 4);
+    const body = document.getElementById('rival-modal-body');
+    body.innerHTML = `
+      <div class="rival-cover" style="--cover-accent:${league.color};background:${league.bannerBg}">
+        <div class="rival-cover-rune"><span data-icon="runeLit"></span></div>
+        <div class="rival-cover-user">
+          <div class="rival-ava" style="--avatar-tint:${entry.tint || '#8b95a1'}"><span data-icon="${entry.avatarIcon || 'person'}"></span></div>
+          <div>
+            <strong>${escapeHtml(entry.name)}</strong>
+            <small>@${escapeHtml(entry.username)}</small>
+          </div>
+        </div>
+      </div>
+      <div class="rival-league">
+        <img src="${league.icon}" alt="">
+        <div><strong>${league.name} лига</strong><small>${league.bonus}</small></div>
+      </div>
+      <div class="rival-stats">
+        <div><b>${entry.xp}</b><span>XP</span></div>
+        <div><b>${lessons}</b><span>уроков</span></div>
+        <div><b>${accuracy}%</b><span>точность</span></div>
+        <div><b>${streak}</b><span>дней подряд</span></div>
+      </div>
+      <div class="rival-label">Любимый язык</div>
+      <div class="rival-value">${language}</div>
+      <div class="rival-label">Открытые достижения</div>
+      <div class="rival-achievements">${achievements.map(a => `<span>${escapeHtml(a.name)}</span>`).join('')}</div>`;
+    renderIcons(body);
+    document.getElementById('rival-modal-bg').classList.add('open');
+}
+
+function closeRivalProfile(event) {
+    if (event && event.target !== document.getElementById('rival-modal-bg')) return;
+    document.getElementById('rival-modal-bg').classList.remove('open');
+}
+window.openRivalProfile = openRivalProfile
+window.closeRivalProfile = closeRivalProfile
 
 function goLeaderboard(el) {
     playClick();
@@ -4771,6 +4857,7 @@ renderProfileScreen()
 renderLeagueScreen()
 renderLeaderboard()
 renderAchievements()
+setInterval(updateLeagueTimer, 1000)
 checkNewAchievements(true)
 
 const profileTabs = ['edit', 'look', 'devs']
