@@ -1,6 +1,6 @@
 import { PASCAL_MODULES, JS_MODULES, PY_MODULES, CS_MODULES, CPP_MODULES } from './courses.js';
 import MascotController from './mascot.js';
-import { GLOSSARY, linkTerms } from './glossary.js?v=20261128n';
+import { GLOSSARY, linkTerms } from './glossary.js?v=20261128o';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let xp = 0;
@@ -4068,7 +4068,7 @@ const LEAGUES = [
 
 LEAGUES.forEach(league => {
     Object.assign(league, LEAGUE_PERKS[league.id] || LEAGUE_PERKS.stone);
-    league.icon = 'img/leagues/' + league.id + '.webp';
+    league.icon = 'img/leagues/' + league.id + '.webp?v=20261128o';
 });
 
 function getCurrentLeague() {

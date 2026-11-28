@@ -1,6 +1,7 @@
 'use strict';
 
 const MASCOT_DIR = 'img/mascot/';
+const SPRITE_VERSION = '?v=20261128o';
 const SPRITES = ['idle', 'wave', 'celebrate', 'think', 'sad', 'wow'];
 const FALLBACK = 'data:image/svg+xml,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
@@ -22,7 +23,7 @@ const MascotController = {
     init() {
         if (this._inited) return this;
         this._inited = true;
-        SPRITES.forEach(name => { const img = new Image(); img.src = MASCOT_DIR + name + '.webp'; });
+        SPRITES.forEach(name => { const img = new Image(); img.src = MASCOT_DIR + name + '.webp' + SPRITE_VERSION; });
         return this;
     },
 
@@ -51,7 +52,7 @@ const MascotController = {
         this.root.dataset.emotion = name;
         this.root.className = `mascot mascot-lesson mascot-${name}`;
         const img = this.root.firstElementChild;
-        img.src = MASCOT_DIR + name + '.webp';
+        img.src = MASCOT_DIR + name + '.webp' + SPRITE_VERSION;
         img.classList.remove('mascot-pop');
         void img.offsetWidth;
         img.classList.add('mascot-pop');
