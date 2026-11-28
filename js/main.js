@@ -1,6 +1,6 @@
 import { PASCAL_MODULES, JS_MODULES, PY_MODULES, CS_MODULES, CPP_MODULES } from './courses.js';
 import MascotController from './mascot.js';
-import { GLOSSARY, linkTerms } from './glossary.js?v=20261128l';
+import { GLOSSARY, linkTerms } from './glossary.js?v=20261128m';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let xp = 0;
@@ -692,12 +692,12 @@ const CHAR_BGS = [
 ];
 
 const BANNER_THEMES = [
-    { id: 'basalt', name: 'Тёмный базальт', bg: 'radial-gradient(circle at 15% 18%,rgba(140,160,190,.34),transparent 56%),linear-gradient(135deg,#2c3340 0%,#171d26 48%,#0b0f15 100%)', art: 'repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 1px,transparent 1px 16px)' },
-    { id: 'emerald', name: 'Изумрудная матрица', bg: 'radial-gradient(circle at 82% 12%,rgba(88,204,2,.34),transparent 52%),linear-gradient(140deg,#0c4327 0%,#072617 55%,#04110b 100%)', art: 'repeating-linear-gradient(90deg,rgba(88,204,2,.1) 0 1px,transparent 1px 22px)' },
-    { id: 'ice', name: 'Ледяной код', bg: 'radial-gradient(circle at 20% 82%,rgba(28,176,246,.4),transparent 55%),linear-gradient(135deg,#133c60 0%,#0b2137 55%,#071522 100%)', art: 'repeating-linear-gradient(45deg,rgba(180,225,255,.09) 0 1px,transparent 1px 18px)' },
-    { id: 'runeGold', name: 'Золото рун', bg: 'radial-gradient(circle at 72% 26%,rgba(255,200,0,.36),transparent 54%),linear-gradient(135deg,#4d390b 0%,#2b1f06 55%,#151003 100%)', art: 'repeating-linear-gradient(60deg,rgba(255,215,110,.1) 0 1px,transparent 1px 20px)' },
-    { id: 'forge', name: 'Багряная кузня', bg: 'radial-gradient(circle at 50% 112%,rgba(255,88,56,.42),transparent 55%),linear-gradient(135deg,#5d1b14 0%,#32100d 55%,#160806 100%)', art: 'repeating-linear-gradient(0deg,rgba(255,150,110,.09) 0 1px,transparent 1px 16px)' },
-    { id: 'amethyst', name: 'Аметист', bg: 'radial-gradient(circle at 84% 18%,rgba(176,108,255,.4),transparent 54%),linear-gradient(135deg,#402065 0%,#24103e 55%,#120720 100%)', art: 'repeating-linear-gradient(120deg,rgba(215,175,255,.1) 0 1px,transparent 1px 18px)' },
+    { id: 'basalt', name: 'Тёмный базальт', accent: '#aebccc', rune: 'isa', bg: 'radial-gradient(circle at 80% 22%,rgba(174,188,204,.24),transparent 46%),radial-gradient(circle at 10% 88%,rgba(88,110,140,.28),transparent 54%),linear-gradient(135deg,#36404e 0%,#1b222c 48%,#0b0f15 100%)', art: 'repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 1px,transparent 1px 16px)' },
+    { id: 'emerald', name: 'Изумрудная матрица', accent: '#58cc02', rune: 'algiz', bg: 'radial-gradient(circle at 82% 12%,rgba(88,204,2,.32),transparent 48%),radial-gradient(circle at 18% 92%,rgba(24,140,80,.3),transparent 54%),linear-gradient(140deg,#0f4c2c 0%,#072617 55%,#04110b 100%)', art: 'repeating-linear-gradient(90deg,rgba(88,204,2,.11) 0 1px,transparent 1px 22px)' },
+    { id: 'ice', name: 'Ледяной код', accent: '#58d6ff', rune: 'sowilo', bg: 'radial-gradient(circle at 20% 82%,rgba(28,176,246,.38),transparent 52%),radial-gradient(circle at 88% 14%,rgba(150,220,255,.26),transparent 46%),linear-gradient(135deg,#164a70 0%,#0b2137 55%,#071522 100%)', art: 'repeating-linear-gradient(45deg,rgba(180,225,255,.1) 0 1px,transparent 1px 18px)' },
+    { id: 'runeGold', name: 'Золото рун', accent: '#ffc800', rune: 'fehu', bg: 'radial-gradient(circle at 72% 26%,rgba(255,200,0,.34),transparent 48%),radial-gradient(circle at 12% 90%,rgba(180,120,0,.3),transparent 54%),linear-gradient(135deg,#57400c 0%,#2b1f06 55%,#151003 100%)', art: 'repeating-linear-gradient(60deg,rgba(255,215,110,.11) 0 1px,transparent 1px 20px)' },
+    { id: 'forge', name: 'Багряная кузня', accent: '#ff7a59', rune: 'thurisaz', bg: 'radial-gradient(circle at 50% 108%,rgba(255,88,56,.38),transparent 52%),radial-gradient(circle at 84% 12%,rgba(255,160,80,.24),transparent 46%),linear-gradient(135deg,#6a1f16 0%,#32100d 55%,#160806 100%)', art: 'repeating-linear-gradient(0deg,rgba(255,150,110,.1) 0 1px,transparent 1px 16px)' },
+    { id: 'amethyst', name: 'Аметист', accent: '#c48bff', rune: 'othala', bg: 'radial-gradient(circle at 84% 18%,rgba(176,108,255,.38),transparent 48%),radial-gradient(circle at 14% 88%,rgba(88,48,160,.32),transparent 54%),linear-gradient(135deg,#48276f 0%,#24103e 55%,#120720 100%)', art: 'repeating-linear-gradient(120deg,rgba(215,175,255,.11) 0 1px,transparent 1px 18px)' },
 ];
 
 let profileData = {
@@ -3631,15 +3631,31 @@ function renderProfileScreen() {
     // Banner
     const banner = document.querySelector('#profile .page-header')
     const theme = BANNER_THEMES.find(c => c.id === profileData.bannerId) || BANNER_THEMES[0];
+    const runePath = NODE_RUNES[theme.rune] || NODE_RUNES.fehu;
     banner.style.background = theme.bg;
+    banner.style.setProperty('--banner-accent', theme.accent);
     const patEl = document.getElementById('prof-banner-pattern');
     patEl.className = 'banner-art';
     patEl.style.cssText = `position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to bottom,rgba(0,0,0,0) 35%,rgba(8,12,16,.72)),${theme.art};`;
+    patEl.innerHTML = `<div class="banner-rune-watermark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runePath}"/></svg></div>`;
+
+    const preview = document.getElementById('banner-preview');
+    if (preview) {
+        preview.style.background = theme.bg;
+        preview.style.setProperty('--banner-accent', theme.accent);
+        const previewRune = preview.querySelector('.banner-preview-rune path');
+        if (previewRune) previewRune.setAttribute('d', runePath);
+        const previewName = document.getElementById('banner-preview-name');
+        const previewRank = document.getElementById('banner-preview-rank');
+        if (previewName) previewName.textContent = profileData.name || 'Ты';
+        if (previewRank) previewRank.textContent = (getCurrentLeague()?.name || 'Каменная') + ' лига';
+        renderIcons(preview);
+    }
 
     const themeRow = document.getElementById('banner-theme-grid');
     themeRow.innerHTML = BANNER_THEMES.map(c => `
     <button type="button" class="banner-theme ${c.id === theme.id ? 'active' : ''}"
-      style="background:${c.bg}" onclick="pickBannerTheme('${c.id}')">
+      style="background:${c.bg};--theme-accent:${c.accent}" onclick="pickBannerTheme('${c.id}')">
       <span class="banner-theme-name">${c.name}</span>
       ${c.id === theme.id ? '<span class="banner-theme-check" data-icon="check"></span>' : ''}
     </button>`).join('');
@@ -4003,19 +4019,22 @@ const LEAGUE_SHADES = {
 
 function leagueTrophySvg(l, i) {
     const shade = LEAGUE_SHADES[l.id] || { hi: l.color, lo: l.color };
-    const numeral = ['I', 'II', 'III', 'IV', 'V', 'VI'][i] || String(i + 1);
+    const rune = NODE_RUNES[['fehu', 'ansuz', 'raido', 'kenaz', 'algiz', 'othala'][i]] || NODE_RUNES.fehu;
     const fill = `url(#cup-${l.id})`;
     return `<svg viewBox="0 0 80 90" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs><linearGradient id="cup-${l.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade.hi}"/><stop offset=".55" stop-color="${l.color}"/><stop offset="1" stop-color="${shade.lo}"/></linearGradient></defs>
-  <ellipse cx="40" cy="82" rx="24" ry="5" fill="#000" opacity=".35"/>
-  <path d="M31 68h18v10H31z" fill="${shade.lo}" stroke="${shade.hi}" stroke-width="1.2"/>
-  <path d="M22 61h36v8H22z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.2"/>
-  <path d="M18 18 Q18 56 40 61 Q62 56 62 18Z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.5"/>
-  <path d="M21 23 Q24 47 34 53" fill="none" stroke="${shade.hi}" stroke-width="2" opacity=".65"/>
-  <path d="M14 17h52v8H14z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.2"/>
-  <path d="M12 20h12v16c-8 0-12-4-12-12V20ZM68 20H56v16c8 0 12-4 12-12V20Z" fill="${l.color}" stroke="${shade.hi}" stroke-width="1.2"/>
-  <circle cx="40" cy="38" r="12" fill="#0b0f14" opacity=".38" stroke="${shade.hi}" stroke-width="1.2"/>
-  <text x="40" y="44" text-anchor="middle" font-size="15" font-weight="900" fill="${shade.hi}">${numeral}</text>
+  <defs><linearGradient id="cup-${l.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${shade.hi}"/><stop offset=".5" stop-color="${l.color}"/><stop offset="1" stop-color="${shade.lo}"/></linearGradient></defs>
+  <ellipse cx="40" cy="84" rx="22" ry="4" fill="#000" opacity=".38"/>
+  <path d="M27 76h26v6H27z" fill="${shade.lo}" stroke="${shade.hi}" stroke-width="1"/>
+  <path d="M21 69h38v8H21z" fill="${fill}" stroke="${shade.hi}" stroke-width="1"/>
+  <path d="M36 55h8v14h-8z" fill="${fill}" stroke="${shade.hi}" stroke-width="1"/>
+  <path d="M21 20 Q21 51 40 57 Q59 51 59 20 Z" fill="${fill}" stroke="${shade.hi}" stroke-width="1.4"/>
+  <ellipse cx="40" cy="20" rx="19" ry="4.5" fill="${shade.lo}" stroke="${shade.hi}" stroke-width="1.4"/>
+  <ellipse cx="40" cy="19" rx="15" ry="2.8" fill="${shade.hi}" opacity=".55"/>
+  <path d="M21 24 C11 22 11 38 25 41" fill="none" stroke="${l.color}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M59 24 C69 22 69 38 55 41" fill="none" stroke="${l.color}" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M26 24 Q28 42 36 50" fill="none" stroke="${shade.hi}" stroke-width="2.4" stroke-linecap="round" opacity=".72"/>
+  <circle cx="40" cy="37" r="10.5" fill="#0b0f14" opacity=".34" stroke="${shade.hi}" stroke-width=".9"/>
+  <g transform="translate(31 28) scale(.75)" fill="none" stroke="${shade.hi}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${rune}"/></g>
 </svg>`;
 }
 
