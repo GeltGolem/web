@@ -1,6 +1,6 @@
 import { PASCAL_MODULES, JS_MODULES, PY_MODULES, CS_MODULES, CPP_MODULES } from './courses.js';
 import MascotController from './mascot.js';
-import { GLOSSARY, linkTerms } from './glossary.js?v=20261128o';
+import { GLOSSARY, linkTerms } from './glossary.js?v=20261128p';
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let xp = 0;
@@ -201,6 +201,8 @@ function loadState() {
         }
         if (d.unlockedSecrets) unlockedSecrets = new Set(d.unlockedSecrets);
         if (d.profileData) profileData = Object.assign(profileData, d.profileData);
+        if (profileData.bannerId) profileData.bannerId = LEGACY_THEME_MAP[profileData.bannerId] || profileData.bannerId;
+        if (!AVATAR_FRAMES.some(f => f.id === profileData.avatarFrame)) profileData.avatarFrame = 'classic';
         if (d.level) profileData.level = d.level;
         if (d.testMode !== undefined) {
             testMode = !!d.testMode;
@@ -693,17 +695,30 @@ const CHAR_BGS = [
 ];
 
 const BANNER_THEMES = [
-    { id: 'basalt', name: 'Тёмный базальт', accent: '#aebccc', rune: 'isa', bg: 'radial-gradient(circle at 80% 22%,rgba(174,188,204,.24),transparent 46%),radial-gradient(circle at 10% 88%,rgba(88,110,140,.28),transparent 54%),linear-gradient(135deg,#36404e 0%,#1b222c 48%,#0b0f15 100%)', art: 'repeating-linear-gradient(135deg,rgba(255,255,255,.055) 0 1px,transparent 1px 16px)' },
-    { id: 'emerald', name: 'Изумрудная матрица', accent: '#58cc02', rune: 'algiz', bg: 'radial-gradient(circle at 82% 12%,rgba(88,204,2,.32),transparent 48%),radial-gradient(circle at 18% 92%,rgba(24,140,80,.3),transparent 54%),linear-gradient(140deg,#0f4c2c 0%,#072617 55%,#04110b 100%)', art: 'repeating-linear-gradient(90deg,rgba(88,204,2,.11) 0 1px,transparent 1px 22px)' },
-    { id: 'ice', name: 'Ледяной код', accent: '#58d6ff', rune: 'sowilo', bg: 'radial-gradient(circle at 20% 82%,rgba(28,176,246,.38),transparent 52%),radial-gradient(circle at 88% 14%,rgba(150,220,255,.26),transparent 46%),linear-gradient(135deg,#164a70 0%,#0b2137 55%,#071522 100%)', art: 'repeating-linear-gradient(45deg,rgba(180,225,255,.1) 0 1px,transparent 1px 18px)' },
-    { id: 'runeGold', name: 'Золото рун', accent: '#ffc800', rune: 'fehu', bg: 'radial-gradient(circle at 72% 26%,rgba(255,200,0,.34),transparent 48%),radial-gradient(circle at 12% 90%,rgba(180,120,0,.3),transparent 54%),linear-gradient(135deg,#57400c 0%,#2b1f06 55%,#151003 100%)', art: 'repeating-linear-gradient(60deg,rgba(255,215,110,.11) 0 1px,transparent 1px 20px)' },
-    { id: 'forge', name: 'Багряная кузня', accent: '#ff7a59', rune: 'thurisaz', bg: 'radial-gradient(circle at 50% 108%,rgba(255,88,56,.38),transparent 52%),radial-gradient(circle at 84% 12%,rgba(255,160,80,.24),transparent 46%),linear-gradient(135deg,#6a1f16 0%,#32100d 55%,#160806 100%)', art: 'repeating-linear-gradient(0deg,rgba(255,150,110,.1) 0 1px,transparent 1px 16px)' },
-    { id: 'amethyst', name: 'Аметист', accent: '#c48bff', rune: 'othala', bg: 'radial-gradient(circle at 84% 18%,rgba(176,108,255,.38),transparent 48%),radial-gradient(circle at 14% 88%,rgba(88,48,160,.32),transparent 54%),linear-gradient(135deg,#48276f 0%,#24103e 55%,#120720 100%)', art: 'repeating-linear-gradient(120deg,rgba(215,175,255,.11) 0 1px,transparent 1px 18px)' },
+    { id: 'obsidian', name: 'Обсидиан', accent: '#9fb1c4', bg: 'radial-gradient(circle at 78% 16%,rgba(190,205,222,.22),transparent 50%),linear-gradient(145deg,#333a44 0%,#1b2028 52%,#0b0e13 100%)' },
+    { id: 'emerald', name: 'Изумруд', accent: '#58cc02', bg: 'radial-gradient(circle at 78% 18%,rgba(88,204,2,.26),transparent 52%),linear-gradient(145deg,#123f2a 0%,#082317 55%,#04100a 100%)' },
+    { id: 'cobalt', name: 'Кобальт', accent: '#4fc3ff', bg: 'radial-gradient(circle at 24% 80%,rgba(79,195,255,.3),transparent 54%),linear-gradient(145deg,#163a63 0%,#0b2036 55%,#06101c 100%)' },
+    { id: 'amber', name: 'Янтарь', accent: '#ffc24a', bg: 'radial-gradient(circle at 76% 24%,rgba(255,194,74,.28),transparent 52%),linear-gradient(145deg,#54401a 0%,#2c210d 55%,#120d05 100%)' },
+    { id: 'carmine', name: 'Кармин', accent: '#ff5470', bg: 'radial-gradient(circle at 50% 88%,rgba(255,84,112,.26),transparent 54%),linear-gradient(145deg,#4d1a24 0%,#2a1016 55%,#120609 100%)' },
+    { id: 'amethyst', name: 'Аметист', accent: '#b98cff', bg: 'radial-gradient(circle at 80% 18%,rgba(185,140,255,.28),transparent 52%),linear-gradient(145deg,#3d2563 0%,#21123c 55%,#0f071c 100%)' },
+];
+
+const LEGACY_THEME_MAP = {
+    basalt: 'obsidian', ice: 'cobalt', runeGold: 'amber', forge: 'carmine',
+    blue: 'cobalt', purple: 'amethyst', green: 'emerald', red: 'carmine', teal: 'emerald', gold: 'amber'
+};
+
+const AVATAR_FRAMES = [
+    { id: 'classic', name: 'Классика', color: '#aebccc' },
+    { id: 'gold', name: 'Золотой контур', color: '#ffc800' },
+    { id: 'emerald', name: 'Изумрудный неон', color: '#58cc02' },
+    { id: 'rune', name: 'Рунический обод', color: '#b98cff' },
 ];
 
 let profileData = {
     name: '', username: '', bio: '',
-    bannerId: 'basalt',
+    bannerId: 'obsidian',
+    avatarFrame: 'classic',
     equippedTitleId: null,
     artifact: null,
     level: 'zero',
@@ -2009,7 +2024,8 @@ function updateStats() {
     if (pLessons) pLessons.textContent = `${doneLessons}/${totalLessons}`;
     const curL = getCurrentLeague ? getCurrentLeague() : null;
     const lEl = document.getElementById('p-league-val');
-    if (lEl && curL) { lEl.textContent = curL.name.slice(0, 6); lEl.style.color = curL.color; }
+    const themeAccent = BANNER_THEMES.find(c => c.id === profileData.bannerId)?.accent;
+    if (lEl && curL) { lEl.textContent = curL.name.slice(0, 6); lEl.style.color = themeAccent || curL.color; }
     updateOverallStats();
     renderHealthDashboard();
 }
@@ -3644,23 +3660,26 @@ function renderProfileScreen() {
     syncAvaChrome();
     renderDevBadgeIfNeeded();
 
-    // Banner
     const banner = document.querySelector('#profile .page-header')
     const theme = BANNER_THEMES.find(c => c.id === profileData.bannerId) || BANNER_THEMES[0];
-    const runePath = NODE_RUNES[theme.rune] || NODE_RUNES.fehu;
+    document.querySelector('#profile').style.setProperty('--profile-accent', theme.accent);
     banner.style.background = theme.bg;
     banner.style.setProperty('--banner-accent', theme.accent);
     const patEl = document.getElementById('prof-banner-pattern');
     patEl.className = 'banner-art';
-    patEl.style.cssText = `position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to bottom,rgba(0,0,0,0) 35%,rgba(8,12,16,.72)),${theme.art};`;
-    patEl.innerHTML = `<div class="banner-rune-watermark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${runePath}"/></svg></div>`;
+    patEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to bottom,rgba(0,0,0,0) 40%,rgba(8,12,16,.68));';
+    patEl.innerHTML = '';
+
+    const ava = document.getElementById('prof-ava');
+    if (ava) {
+        AVATAR_FRAMES.forEach(f => ava.classList.remove('frame-' + f.id));
+        ava.classList.add('frame-' + profileData.avatarFrame);
+    }
 
     const preview = document.getElementById('banner-preview');
     if (preview) {
         preview.style.background = theme.bg;
         preview.style.setProperty('--banner-accent', theme.accent);
-        const previewRune = preview.querySelector('.banner-preview-rune path');
-        if (previewRune) previewRune.setAttribute('d', runePath);
         const previewName = document.getElementById('banner-preview-name');
         const previewRank = document.getElementById('banner-preview-rank');
         if (previewName) previewName.textContent = profileData.name || 'Ты';
@@ -3672,10 +3691,20 @@ function renderProfileScreen() {
     themeRow.innerHTML = BANNER_THEMES.map(c => `
     <button type="button" class="banner-theme ${c.id === theme.id ? 'active' : ''}"
       style="background:${c.bg};--theme-accent:${c.accent}" onclick="pickBannerTheme('${c.id}')">
+      <span class="banner-theme-dot"></span>
       <span class="banner-theme-name">${c.name}</span>
-      ${c.id === theme.id ? '<span class="banner-theme-check" data-icon="check"></span>' : ''}
+      ${c.id === theme.id ? '<span class="banner-theme-selected">Выбрано</span>' : ''}
     </button>`).join('');
-    renderIcons(themeRow);
+
+    const frameRow = document.getElementById('avatar-frame-grid');
+    if (frameRow) {
+        frameRow.innerHTML = AVATAR_FRAMES.map(f => `
+        <button type="button" class="frame-chip ${f.id === profileData.avatarFrame ? 'active' : ''}"
+          style="--frame-accent:${f.color}" onclick="pickAvatarFrame('${f.id}')">
+          <span class="frame-preview frame-${f.id}"></span>
+          <span>${f.name}</span>
+        </button>`).join('');
+    }
 
     updateEquippedTitle();
 }
@@ -3819,6 +3848,14 @@ function pickBannerTheme(id) {
     renderProfileScreen();
 }
 window.pickBannerTheme = pickBannerTheme
+
+function pickAvatarFrame(id) {
+    if (!AVATAR_FRAMES.some(f => f.id === id)) return;
+    profileData.avatarFrame = id;
+    saveState();
+    renderProfileScreen();
+}
+window.pickAvatarFrame = pickAvatarFrame
 
 function confirmReset() {
     document.getElementById('reset-modal-step1').style.display = 'block';
@@ -4068,7 +4105,7 @@ const LEAGUES = [
 
 LEAGUES.forEach(league => {
     Object.assign(league, LEAGUE_PERKS[league.id] || LEAGUE_PERKS.stone);
-    league.icon = 'img/leagues/' + league.id + '.webp?v=20261128o';
+    league.icon = 'img/leagues/' + league.id + '.webp?v=20261128p';
 });
 
 function getCurrentLeague() {
