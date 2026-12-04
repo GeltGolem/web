@@ -1,6 +1,6 @@
 import { PASCAL_MODULES, JS_MODULES, PY_MODULES, CS_MODULES, CPP_MODULES } from './courses.js';
 import MascotController from './mascot.js';
-import { GLOSSARY, linkTerms } from './glossary.js?v=20261128p';
+import { GLOSSARY, linkTerms } from "./glossary.js?v=20261204a";
 
 // ─── STATE ────────────────────────────────────────────────────────────────────
 let xp = 0;
@@ -238,6 +238,9 @@ function loadState() {
         if (d.progressByLang) hydrateProgress(d.progressByLang);
         else {
             const lang = d.lang && COURSES[d.lang] ? d.lang : 'pascal';
+            const course = COURSES[lang];
+            lessonCompleted = normalizeMatrix(lessonCompleted, course.map(module => module.lessons.length));
+            perfectLessons = normalizeMatrix(perfectLessons, course.map(module => module.lessons.length));
             const progress = snapshotLangProgress();
             progress.introDone = !!d.introDone;
             PROGRESS_BY_LANG[lang] = progress;
@@ -5379,6 +5382,7 @@ function openRuneDungeon() {
     if (!dungeonRound) newDungeonRound();
     else renderDungeon();
     document.getElementById("dungeon-guide").hidden = true;
+    document.getElementById("dungeon-body").hidden = false;
     let seen = false;
     try { seen = localStorage.getItem(DUNGEON_GUIDE_KEY) === "1"; } catch (error) { }
     if (!seen) showDungeonGuide();
@@ -5481,12 +5485,16 @@ function showDungeonGuide() {
     dungeonGuideStep = 0;
     renderDungeonGuide();
     document.getElementById("dungeon-guide").hidden = false;
+    document.getElementById("dungeon-body").hidden = true;
+    document.getElementById("rune-dungeon").scrollTop = 0;
     document.querySelector("#dungeon-guide button").focus();
 }
 
 function finishDungeonGuide() {
     try { localStorage.setItem(DUNGEON_GUIDE_KEY, "1"); } catch (error) { }
     document.getElementById("dungeon-guide").hidden = true;
+    document.getElementById("dungeon-body").hidden = false;
+    document.getElementById("rune-dungeon").scrollTop = 0;
     document.getElementById("dungeon-answer")?.focus({ preventScroll: true });
 }
 

@@ -4564,14 +4564,6 @@ html.kb-open .learning-dialog {
 }
 
 @media (min-width: 768px) {
-    .lab-task-bar {
-        grid-template-columns: auto minmax(0, 1fr) auto;
-    }
-
-    .lab-task-bar .learning-reward {
-        grid-column: auto;
-    }
-
     #test-mode-badge .btn {
         width: auto;
         min-width: 80px;
@@ -4597,4 +4589,21 @@ html.kb-open .learning-dialog {
 .deep-options code {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+
+@media (min-width: 768px) {
+    .lab-editor,
+    .lab-debugger {
+        padding: 16px;
+    }
+
+    .lab-line code,
+    .lab-line select {
+        font-size: 12px;
+    }
+
+    .trace-controls .learning-button {
+        padding-inline: 10px;
+    }
 }
