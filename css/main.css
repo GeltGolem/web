@@ -3687,3 +3687,940 @@ html, body { overflow-x: hidden; }
     from { box-shadow: 0 0 0 0 rgba(88, 204, 2, .8), 0 0 26px 10px rgba(88, 204, 2, .6); }
     to { box-shadow: 0 0 0 20px rgba(88, 204, 2, 0), 0 0 8px 0 rgba(88, 204, 2, 0); }
 }
+
+.learning-hub {
+    margin: 0 0 24px;
+}
+
+.learning-overview,
+.learning-hub-heading,
+.learning-actions,
+.learning-dialog-head,
+.lab-task-bar,
+.trace-controls,
+.dungeon-status,
+.guide-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.learning-hub-heading h2,
+.learning-dialog-head h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+    font-weight: 900;
+}
+
+.learning-overview {
+    justify-content: flex-start;
+    padding: 16px 0;
+    font-size: 14px;
+    color: var(--text-muted);
+}
+
+.learning-overview strong {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.learning-overview .crystal-count strong {
+    color: var(--secondary);
+}
+
+.learning-launch-grid {
+    display: grid;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.learning-launch {
+    background: var(--surface);
+    padding: 20px;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.learning-launch h3 {
+    font-size: 20px;
+    line-height: 1.25;
+    margin: 0;
+}
+
+.learning-launch p {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 0;
+    color: var(--text-muted);
+}
+
+.learning-launch .btn {
+    width: auto;
+    margin-top: auto;
+    min-height: 44px;
+    font-size: 14px;
+    padding: 12px 16px;
+}
+
+.learning-launch-icon {
+    color: var(--primary);
+    font: 800 28px / 1.2 Consolas, monospace;
+}
+
+.learning-launch-icon .ui-icon {
+    width: 32px;
+    height: 32px;
+    color: var(--secondary);
+}
+
+.learning-button {
+    border: 0;
+    border-radius: 10px;
+    background: var(--surface-light);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.35;
+    padding: 10px 14px;
+    min-height: 44px;
+    cursor: pointer;
+}
+
+.learning-button:hover,
+.learning-dialog select:hover {
+    filter: brightness(1.15);
+}
+
+.learning-button:disabled,
+.learning-dialog button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.learning-hub button:focus-visible,
+.learning-hub summary:focus-visible,
+.learning-dialog :is(button, select, input, summary):focus-visible,
+.deep-dive summary:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 3px;
+}
+
+.skill-map {
+    background: var(--surface);
+    padding: 16px 20px;
+    border-radius: 16px;
+}
+
+.skill-map summary,
+.deep-dive summary,
+.trace-history summary,
+.dungeon-alphabet summary {
+    cursor: pointer;
+    min-height: 44px;
+    padding: 10px 0;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.learning-muted {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.skill-tree {
+    display: grid;
+    gap: 16px;
+    margin: 16px 0 8px;
+}
+
+.skill-node {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+}
+
+.skill-number {
+    background: var(--surface-light);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 900;
+}
+
+.skill-node.mastered .skill-number {
+    background: var(--primary);
+    color: var(--bg);
+}
+
+.skill-node strong,
+.skill-node small {
+    display: block;
+}
+
+.skill-node strong {
+    font-size: 14px;
+}
+
+.skill-node small {
+    color: var(--text-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.skill-node progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    margin: 8px 0;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface-light);
+    accent-color: var(--primary);
+}
+
+.skill-node progress::-webkit-progress-bar {
+    background: var(--surface-light);
+}
+
+.skill-node progress::-webkit-progress-value {
+    background: var(--primary);
+}
+
+.learning-dialog {
+    position: fixed;
+    inset: 0;
+    width: calc(100% - 24px);
+    max-width: 600px;
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 20px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--bg);
+    color: var(--text);
+    overflow: auto;
+    overscroll-behavior: contain;
+}
+
+.learning-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+.learning-dialog-head {
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    margin-bottom: 24px;
+}
+
+.learning-dialog-head p {
+    margin: 8px 0 0;
+}
+
+.learning-dialog-head form {
+    flex: none;
+}
+
+.learning-dialog h3 {
+    font-size: 16px;
+    margin: 0 0 8px;
+}
+
+.learning-dialog h4 {
+    font-size: 12px;
+    margin: 16px 0 8px;
+    color: var(--text-muted);
+}
+
+.learning-dialog select,
+.learning-dialog input[type="text"] {
+    max-width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--surface-light);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+}
+
+.lab-task-bar {
+    justify-content: flex-start;
+    font-size: 12px;
+}
+
+.lab-task-bar select {
+    flex: 1;
+    min-width: 0;
+}
+
+.learning-reward {
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.lab-goal {
+    margin: 20px 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.lab-workbench {
+    display: grid;
+    gap: 16px;
+}
+
+.lab-editor,
+.lab-debugger {
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--surface);
+    min-width: 0;
+}
+
+.lab-source {
+    margin: 20px -8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+
+.lab-line {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    width: max-content;
+    min-width: 100%;
+    gap: 12px;
+    padding: 2px 8px;
+}
+
+.lab-line.executing {
+    background: rgba(88, 204, 2, 0.15);
+    box-shadow: inset 3px 0 var(--primary);
+}
+
+.lab-line code,
+.lab-line select,
+.lab-console,
+.trace-table td,
+.trace-history small,
+.deep-steps code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+}
+
+.lab-line code {
+    white-space: pre;
+}
+
+.lab-line-number {
+    color: var(--text-muted);
+    min-width: 16px;
+    font: 12px Consolas, monospace;
+    user-select: none;
+}
+
+.lab-line select {
+    color: var(--secondary);
+    padding: 8px;
+    min-width: 64px;
+}
+
+.learning-actions {
+    justify-content: flex-start;
+    margin: 16px 0;
+}
+
+.learning-dialog .btn {
+    width: auto;
+    min-height: 44px;
+    font-size: 14px;
+    padding: 12px 20px;
+}
+
+.lab-empty {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 28px 0;
+}
+
+.trace-controls {
+    justify-content: flex-start;
+    gap: 8px;
+    margin: 16px 0;
+    font-size: 12px;
+}
+
+.trace-message {
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.trace-table-wrap {
+    overflow-x: auto;
+}
+
+.trace-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.trace-table caption {
+    text-align: left;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-bottom: 8px;
+}
+
+.trace-table th,
+.trace-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--surface-light);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.trace-table th {
+    color: var(--text-muted);
+}
+
+.lab-console {
+    min-height: 72px;
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--primary);
+    white-space: pre-wrap;
+}
+
+.trace-history ol {
+    padding-left: 24px;
+    max-height: 240px;
+    overflow: auto;
+}
+
+.trace-history button {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: left;
+    padding: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    width: 100%;
+}
+
+.trace-history button[aria-current] {
+    color: var(--primary);
+}
+
+.trace-history small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.learning-result {
+    margin: 16px 0;
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.6;
+}
+
+.learning-result:empty {
+    display: none;
+}
+
+.learning-result.success {
+    color: var(--primary);
+}
+
+.learning-error {
+    color: var(--danger);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.deep-dive {
+    background: var(--surface);
+    border-radius: 12px;
+    margin: 16px 0;
+    padding: 4px 16px;
+}
+
+.deep-dive summary span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 400;
+    margin: 4px 0 0 16px;
+}
+
+.deep-body {
+    padding: 8px 0 16px;
+}
+
+.deep-steps {
+    list-style: none;
+    counter-reset: deep;
+    padding: 0;
+    margin: 16px 0;
+}
+
+.deep-steps li {
+    counter-increment: deep;
+    padding: 0 0 20px 36px;
+    position: relative;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.deep-steps li::before {
+    content: counter(deep);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--surface-light);
+    text-align: center;
+    color: var(--secondary);
+    font-weight: 900;
+}
+
+.deep-steps code {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--secondary);
+    margin-bottom: 8px;
+}
+
+.learning-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    margin: 16px 0;
+}
+
+.dungeon-status {
+    font-size: 14px;
+    margin: 24px 0 8px;
+}
+
+.cipher-challenge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+    border-radius: 16px;
+    padding: 28px 16px;
+    margin: 24px 0 16px;
+    font-size: 14px;
+}
+
+.cipher-challenge strong {
+    color: var(--secondary);
+    font: 900 32px / 1.2 Consolas, monospace;
+    letter-spacing: 4px;
+    overflow-wrap: anywhere;
+}
+
+.dungeon-alphabet p {
+    font: 14px / 2 Consolas, monospace;
+    overflow-wrap: anywhere;
+    color: var(--text-muted);
+}
+
+.dungeon-guide {
+    background: var(--surface);
+    padding: 20px;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+
+.dungeon-guide[hidden],
+.learning-dialog [hidden] {
+    display: none;
+}
+
+.dungeon-guide h3 {
+    font-size: 20px;
+    margin: 20px 0 16px;
+    line-height: 1.3;
+}
+
+.dungeon-guide p {
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 16px 0;
+}
+
+.guide-top {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.guide-example {
+    font: 900 28px / 1.4 Consolas, monospace;
+    color: var(--secondary);
+    padding: 16px 0;
+    text-align: center;
+}
+
+.guide-example span {
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text-muted);
+}
+
+.guide-letter-map {
+    font: 16px / 1.5 Consolas, monospace;
+    text-align: center;
+    color: var(--secondary);
+}
+
+.learning-field input[type="range"] {
+    width: 100%;
+    min-height: 44px;
+    accent-color: var(--secondary);
+}
+
+.dungeon-help {
+    margin-bottom: 16px;
+}
+
+html.kb-open .learning-dialog {
+    max-height: calc(100dvh - 24px - var(--kb-offset, 0px));
+    margin-top: 12px;
+    margin-bottom: auto;
+}
+
+@media (min-width: 768px) {
+    html,
+    body,
+    #content {
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    #content .page {
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 0;
+    }
+
+    #content .page > .pageContainer {
+        width: 100%;
+        max-width: 1040px;
+        margin-inline: auto;
+    }
+
+    #content .page .pageContent {
+        overflow: visible;
+        min-height: 0;
+        height: auto;
+        padding-inline: 24px;
+        padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px));
+    }
+
+    #content .page .page-header {
+        min-height: 160px;
+        height: 160px;
+    }
+
+    #content .page .page-header-btns {
+        width: 100%;
+        margin-inline: auto;
+    }
+
+    #content #home .page-header {
+        min-height: 120px;
+        height: 120px;
+    }
+
+    #content #home .page-header h1 {
+        font-size: 32px;
+    }
+
+    #home #langsModules #pascalModules.active {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    #home #pascalModules .modules-header {
+        grid-column: 1 / -1;
+    }
+
+    #home #pascalModules .module-card {
+        margin: 0;
+        min-width: 0;
+    }
+
+    .learning-launch-grid {
+        grid-template-columns: 1.2fr 1fr;
+    }
+
+    .skill-tree {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 24px;
+    }
+
+    #content #lesson .pageContainer,
+    #content #scr-trophy {
+        max-width: 760px;
+        margin-inline: auto;
+    }
+
+    #content #lesson .pageContainer {
+        height: auto;
+        min-height: 100%;
+    }
+
+    #content #lesson .pageContent,
+    #content #lesson .page-header-btns {
+        max-width: 760px;
+    }
+
+    #content #lesson .pageContent {
+        display: block;
+        padding-inline: 32px;
+    }
+
+    #content #lesson .lesson-stack {
+        min-height: calc(100dvh - 110px);
+    }
+
+    #content #lesson .leftBtnsNav {
+        width: auto;
+        min-width: 44px;
+        overflow: visible;
+    }
+
+    #content.twomodal .page.right.active {
+        width: min(600px, calc(100% - 32px));
+        height: calc(100dvh - 32px);
+        max-height: calc(100dvh - 32px);
+        margin: 16px;
+        overflow: auto;
+    }
+
+    #content.twomodal .page.right .pageContainer {
+        min-height: 100%;
+        height: auto;
+    }
+
+    .trophy-head,
+    .trophy-content {
+        max-width: 760px;
+        width: 100%;
+        margin-inline: auto;
+    }
+
+    .trophy-content {
+        height: auto;
+        min-height: calc(100dvh - 112px);
+        padding: 24px 32px 48px;
+    }
+
+    .modal-sheet,
+    .ava-modal,
+    .rival-modal {
+        max-width: 600px;
+        width: min(600px, calc(100vw - 48px));
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
+        margin: auto;
+    }
+
+    .learning-dialog {
+        padding: 28px;
+        max-height: calc(100dvh - 48px);
+        width: calc(100% - 48px);
+    }
+
+    #learning-lab {
+        max-width: 600px;
+    }
+
+    .lab-workbench {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    #nav {
+        max-height: calc(100dvh - 48px);
+        overflow-y: auto;
+    }
+}
+
+@media (min-width: 1100px) {
+    #content .page .pageContent {
+        padding-inline: 32px;
+    }
+
+    .learning-launch {
+        display: grid;
+        grid-template-columns: 48px minmax(0, 1fr);
+        column-gap: 16px;
+        padding: 24px;
+    }
+
+    .learning-launch-icon {
+        grid-row: 1 / 4;
+        align-self: start;
+    }
+
+    .learning-launch .btn {
+        justify-self: start;
+    }
+
+    .skill-tree {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .lab-workbench {
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+
+    #health-dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #content #league .pageContent,
+    #content #leaderboard .pageContent,
+    #content #registration .pageContent {
+        max-width: 760px;
+        margin-inline: auto;
+    }
+}
+
+
+.lab-task-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+}
+
+.lab-task-bar .learning-reward {
+    grid-column: 1 / -1;
+}
+
+.learning-dialog input[type="range"] {
+    appearance: none;
+    background: transparent;
+    padding: 0;
+}
+
+.learning-dialog input[type="range"]::-webkit-slider-runnable-track {
+    background: var(--surface-light);
+    height: 6px;
+    border-radius: 3px;
+}
+
+.learning-dialog input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    background: var(--secondary);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    margin-top: -8px;
+}
+
+.learning-dialog input[type="range"]::-moz-range-track {
+    background: var(--surface-light);
+    height: 6px;
+}
+
+.learning-dialog input[type="range"]::-moz-range-thumb {
+    background: var(--secondary);
+    width: 22px;
+    height: 22px;
+    border: 0;
+}
+
+@media (min-width: 768px) {
+    #test-mode-badge .btn {
+        width: auto;
+        min-width: 80px;
+        flex: none;
+    }
+
+    #content > #blackDown {
+        display: none;
+    }
+}
+
+
+.deep-options {
+    margin-top: 20px;
+}
+
+.deep-options p {
+    display: grid;
+    gap: 4px;
+    margin: 12px 0;
+}
+
+.deep-options code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+@media (min-width: 768px) {
+    .lab-editor,
+    .lab-debugger {
+        padding: 16px;
+    }
+
+    .lab-line code,
+    .lab-line select {
+        font-size: 12px;
+    }
+
+    .trace-controls .learning-button {
+        padding-inline: 10px;
+    }
+}
+
+
+@media (min-width: 768px) {
+    #content #profile .page-header {
+        height: 300px;
+        min-height: 300px;
+    }
+
+    #content #profile .page-header .ava-wrap {
+        padding-top: 0;
+    }
+
+    #content #league .page-header {
+        height: 240px;
+        min-height: 240px;
+    }
+}

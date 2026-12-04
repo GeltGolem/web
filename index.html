@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Gelt Code App</title>
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="eelibs/import.css?v=20261128p">
-    <script src="js/firebase.js?v=20261128p" type="module"></script>
-    <link rel="stylesheet" href="css/main.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/header.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/home.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/welcome.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/lesson.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/practice.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/profile.css?v=20261128p">
-    <link rel="stylesheet" href="css/panel/league.css?v=20261128p">
+    <link rel="stylesheet" href="eelibs/import.css?v=20261204a">
+    <script src="js/firebase.js?v=20261204a" type="module"></script>
+    <link rel="stylesheet" href="css/main.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/header.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/home.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/welcome.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/lesson.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/practice.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/profile.css?v=20261204a">
+    <link rel="stylesheet" href="css/panel/league.css?v=20261204a">
 </head>
 <body style="display: flex;">
     <div id="nav" class="">
@@ -35,6 +35,15 @@
                         <span style="font-size:12px;font-weight:900;color:#9B59B6;">🧪 ТЕСТОВЫЙ РЕЖИМ, всё открыто</span>
                         <button class="btn" style="padding:6px 10px;font-size:11px;color:#9B59B6;border-color:#9B59B6;background:transparent;" onclick="exitTestMode()">ВЫЙТИ</button>
                     </div>
+                    <section id="learning-hub" class="learning-hub" aria-labelledby="learning-heading">
+                        <div class="learning-hub-heading"><h2 id="learning-heading">Практика кода</h2><span class="learning-muted">Собери · запусти · пойми</span></div>
+                        <div class="learning-overview"><span><strong id="learning-xp">0</strong> XP</span><span class="crystal-count"><strong id="learning-crystals">0</strong> кристаллов</span><span>Цель дня: <strong id="learning-daily">0%</strong></span><span>Лаборатория: <strong id="lab-completed">0 / 8</strong></span></div>
+                        <div class="learning-launch-grid">
+                            <article class="learning-launch"><span class="learning-launch-icon" aria-hidden="true">&lt;/&gt;</span><h3>Мини-песочница кода</h3><p>8 испытаний от переменных до шифра. Собери программу и загляни в её память на каждом шаге.</p><button type="button" class="btn go" onclick="openLearningLab()">Открыть Live Code Lab</button></article>
+                            <article class="learning-launch"><span class="learning-launch-icon" data-icon="rune2" aria-hidden="true"></span><h3>Руническое Подземелье</h3><p>Шифр Цезаря, три попытки и два уровня сложности. Открой руну и забери награду.</p><button type="button" class="learning-button" onclick="openRuneDungeon()">Войти в подземелье</button></article>
+                        </div>
+                        <details class="skill-map"><summary>Карта навыков / Дерево тем</summary><p class="learning-muted">Навык освоен после 5 разных верно решённых заданий. Учитываются все языки, лаборатория и шифры. Прогресс сохраняется на устройстве.</p><div id="skill-tree" class="skill-tree"></div></details>
+                    </section>
                     <div id="langsModules">
                         <div id="pascalModules" class="langModule" data-lang="pascal"></div>
                     </div>
@@ -569,10 +578,20 @@
         </div>
     </div>
 
+    <dialog id="learning-lab" class="learning-dialog" aria-labelledby="lab-title">
+        <header class="learning-dialog-head"><div><h2 id="lab-title">Live Code Lab</h2><p class="learning-muted">Мини-песочница кода · учимся видеть выполнение</p></div><form method="dialog"><button class="learning-button" aria-label="Закрыть лабораторию">✕</button></form></header>
+        <div id="lab-body"></div>
+    </dialog>
+    <dialog id="rune-dungeon" class="learning-dialog" aria-labelledby="dungeon-title">
+        <header class="learning-dialog-head"><div><h2 id="dungeon-title">Руническое Подземелье</h2><p class="learning-muted">Шифр Цезаря</p></div><form method="dialog"><button class="learning-button" aria-label="Закрыть подземелье">✕</button></form></header>
+        <button class="learning-button dungeon-help" data-learning-action="show-guide" aria-label="Открыть мини-гайд">? Как играть</button>
+        <section id="dungeon-guide" class="dungeon-guide" aria-label="Мини-гайд" hidden></section>
+        <div id="dungeon-body"></div>
+    </dialog>
 </body>
-<script src="eelibs.js?v=20261128p" type="module"></script>
-<script src="eelibs/import.js?v=20261128p" type="module"></script>
-<script src="js/glossary.js?v=20261128p" type="module"></script>
-<script src="js/main.js?v=20261128p" type="module"></script>
-<script src="js/panel/home.js?v=20261128p" type="module"></script>
+<script src="eelibs.js?v=20261204a" type="module"></script>
+<script src="eelibs/import.js?v=20261204a" type="module"></script>
+<script src="js/glossary.js?v=20261204a" type="module"></script>
+<script src="js/main.js?v=20261204a" type="module"></script>
+<script src="js/panel/home.js?v=20261204a" type="module"></script>
 </html>
