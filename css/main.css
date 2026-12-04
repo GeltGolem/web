@@ -4607,3 +4607,20 @@ html.kb-open .learning-dialog {
         padding-inline: 10px;
     }
 }
+
+
+@media (min-width: 768px) {
+    #content #profile .page-header {
+        height: 300px;
+        min-height: 300px;
+    }
+
+    #content #profile .page-header .ava-wrap {
+        padding-top: 0;
+    }
+
+    #content #league .page-header {
+        height: 240px;
+        min-height: 240px;
+    }
+}
