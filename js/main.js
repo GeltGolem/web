@@ -222,14 +222,6 @@ function loadState() {
         }
         applyLangProgress(currentLang);
         if (legacy) saveState();
-        // Re-register username in registry (in case of first load on new device)
-        if (profileData.username) {
-            try {
-                const reg = JSON.parse(localStorage.getItem(USERNAME_REGISTRY_KEY) || '{}');
-                const norm = profileData.username.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-                if (!reg[norm]) { reg[norm] = { saveId: SAVE_KEY, registeredAt: new Date().toISOString() }; localStorage.setItem(USERNAME_REGISTRY_KEY, JSON.stringify(reg)); }
-            } catch (e) { }
-        }
         // Restore saved photo if any (works for all users now)
         const photoData = d.avatarPhoto || d.emperorPhoto;
         if (photoData) {
@@ -273,17 +265,24 @@ let unlockedSecrets = new Set();
 
 // ─── DEVELOPER ACCOUNTS (reserved usernames, cannot be claimed by others) ────
 const DEV_ACCOUNTS = {
-    'imperor': { displayName: 'Imperor', role: 'Основатель & Frontend', icon: '👑', color: '#ffc800', titleId: 'dev_blood', pwdHash: 'f7a3c2e1b4d6a8f0' /* EMPEROR77 secret */ },
-    'eenot': { displayName: 'EEnot', role: 'Backend & Sandbox', icon: '⚙️', color: '#1CB0F6', titleId: 'dev_tech', pwdHash: 'a9c3d5e7b1f2a4c6' /* RACCOONDEV secret */ },
+    'imperor': { displayName: 'Imperor', role: 'Основатель & Frontend', icon: '👑', color: '#ffc800', titleId: 'dev_blood' },
+    'eenot': { displayName: 'EEnot', role: 'Backend & Sandbox', icon: '⚙️', color: '#1CB0F6', titleId: 'dev_tech' },
 };
-const USERNAME_REGISTRY_KEY = 'geltcode_usernames_v1';
 
 // ─── PASSWORD SYSTEM ──────────────────────────────────────────────────────────
-// Simple non-cryptographic hash (djb2 variant), good enough for local storage
-function hashPassword(pwd) {
-    let h = 5381;
-    for (let i = 0; i < pwd.length; i++) h = ((h << 5) + h) ^ pwd.charCodeAt(i);
-    return (h >>> 0).toString(16).padStart(8, '0');
+// Пароли проверяет только Firebase Auth, не localStorage и не клиентские хеши.
+function accountErrorMessage(error) {
+    if (['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'].includes(error.code)) {
+        return '❌ Неверный ник или пароль. Старый аккаунт может требовать переноса администратором.';
+    }
+    if (error.code === 'auth/weak-password') return '❗ Пароль должен быть не менее 6 символов';
+    if (error.code === 'auth/email-already-in-use') return '❗ Этот ник уже занят. Войди по паролю.';
+    if (error.code === 'account/invalid-nickname') return '❗ Используй латинские буквы, цифры, _ или .';
+    if (['account/migration-required', 'account/reserved-nickname', 'permission-denied'].includes(error.code)) {
+        return '🔐 Ник защищён. Для переноса старого аккаунта обратись к администратору. Прогресс сохранён.';
+    }
+    if (error.code === 'auth/too-many-requests') return '❗ Слишком много попыток. Попробуй позже.';
+    return '❌ Не удалось подключиться к аккаунту. Проверь соединение и попробуй снова.';
 }
 
 // Единая нормализация имени пользователя (строчный, без небезопасных символов)
@@ -309,73 +308,44 @@ function closePasswordLoginModal() {
     _pendingSetupUsername = '';
 }
 
-function confirmPasswordLogin() {
-    const pwd = document.getElementById('pwd-modal-input').value;
+async function confirmPasswordLogin() {
+    const input = document.getElementById('pwd-modal-input');
+    if (input.disabled) return;
+    const pwd = input.value;
     const errEl = document.getElementById('pwd-modal-error');
     const username = _pendingSetupUsername;
     if (!pwd) { errEl.textContent = '❗ Введи пароль'; return; }
-
-    const normalized = username.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-    const enteredHash = hashPassword(pwd);
-
-
     errEl.textContent = '⏳ Проверяем...';
-    document.getElementById('pwd-modal-input').disabled = true;
-
-    const checkAndLoad = async () => {
+    input.disabled = true;
+    try {
         mascotEvent('loading');
-        // Check password via Firebase if available
-        let pwdResult = 'error';
-        if (window._fb) {
-            pwdResult = await window._fb.checkPwd(username, enteredHash);
-        } else {
-            // Fallback: local registry
-            try {
-                const reg = JSON.parse(localStorage.getItem(USERNAME_REGISTRY_KEY) || '{}');
-                const entry = reg[normalized];
-                if (!entry) pwdResult = 'not_found';
-                else if (!entry.pwdHash) pwdResult = 'ok'; // old account, no password
-                else pwdResult = entry.pwdHash === enteredHash ? 'ok' : 'wrong';
-            } catch (e) { pwdResult = 'error'; }
-        }
-
-        if (pwdResult === 'wrong') {
-            errEl.textContent = '❌ Неверный пароль';
-            document.getElementById('pwd-modal-input').disabled = false;
-            vibrateWrong();
-            return;
-        }
-        if (pwdResult === 'not_found') {
-            errEl.textContent = '❌ Аккаунт не найден';
-            document.getElementById('pwd-modal-input').disabled = false;
-            return;
-        }
-
-        // Password OK, load cloud save
+        if (!window._fb) throw new Error('Firebase unavailable');
+        await window._fb.signIn(username, pwd);
         errEl.textContent = '⏳ Загружаем прогресс...';
-        let cloudData = null;
-        if (window._fb) cloudData = await window._fb.loadCloud(username);
-
+        // A load error is not an empty save: never overwrite cloud progress
+        // with the previous local profile after a failed read.
+        const cloudData = await window._fb.loadCloud(username);
+        const name = _pendingSetupName;
+        const bio = _pendingSetupBio;
         closePasswordLoginModal();
-        document.getElementById('pwd-modal-input').disabled = false;
-
+        input.value = '';
+        localStorage.setItem('geltcode_onboarded', '1');
         if (cloudData) {
-            // Apply cloud save to local storage and reload
-            try { localStorage.setItem(SAVE_KEY, JSON.stringify(cloudData)); } catch (e) { }
+            localStorage.setItem(SAVE_KEY, JSON.stringify(cloudData));
             showToast('☁️ Прогресс загружен!', 2000);
-            setTimeout(() => location.reload(), 1500);
+            location.reload();
         } else {
-            // No cloud save, just apply username
-            applyUsername(username, _pendingSetupName, _pendingSetupBio);
+            applyUsername(username, name, bio);
+            window.changePage('home');
             showToast('✅ Вход выполнен!', 1800);
         }
-    };
-
-    checkAndLoad().catch(() => {
+    } catch (error) {
         mascotEvent('error');
-        errEl.textContent = '❌ Ошибка соединения';
-        document.getElementById('pwd-modal-input').disabled = false;
-    });
+        errEl.textContent = accountErrorMessage(error);
+        vibrateWrong();
+    } finally {
+        input.disabled = false;
+    }
 }
 
 function applyUsername(username, name, bio) {
@@ -404,41 +374,6 @@ function applyUsername(username, name, bio) {
     } else {
         showToast('✅ Вход выполнен!', 1800);
     }
-}
-
-// Returns { taken: bool, isOwn: bool, isDev: bool }
-function checkUsernameAvailability(username, currentSaveId) {
-    const normalized = username.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-    if (DEV_ACCOUNTS.hasOwnProperty(normalized)) {
-        // Dev username, only allow if current save has dev secret (secret codes still required to *register*)
-        const isImperor = normalized === 'imperor' && unlockedSecrets.has(8);
-        const isEEnot = normalized === 'eenot' && unlockedSecrets.has(7);
-        if (isImperor || isEEnot) return { taken: false, isOwn: true, isDev: true };
-        // Not owning secret, show password modal (can login via dev password)
-        return { taken: true, isOwn: false, isDev: true };
-    }
-    try {
-        const reg = JSON.parse(localStorage.getItem(USERNAME_REGISTRY_KEY) || '{}');
-        const entry = reg[normalized];
-        if (!entry) return { taken: false, isOwn: false, isDev: false };
-        if (entry.saveId === currentSaveId) return { taken: false, isOwn: true, isDev: false };
-        return { taken: true, isOwn: false, isDev: false, registeredAt: entry.registeredAt };
-    } catch (e) {
-        return { taken: false, isOwn: false, isDev: false };
-    }
-}
-
-function registerUsername(username, saveId, pwdHash) {
-    try {
-        const normalized = username.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-        const reg = JSON.parse(localStorage.getItem(USERNAME_REGISTRY_KEY) || '{}');
-        // Free previous username if changed
-        Object.keys(reg).forEach(k => { if (reg[k].saveId === saveId && k !== normalized) delete reg[k]; });
-        // Preserve existing password if not provided
-        const existing = reg[normalized] || {};
-        reg[normalized] = { saveId, registeredAt: existing.registeredAt || new Date().toISOString(), pwdHash: pwdHash || existing.pwdHash };
-        localStorage.setItem(USERNAME_REGISTRY_KEY, JSON.stringify(reg));
-    } catch (e) { }
 }
 
 function applyDevAccount(username) {
@@ -3905,29 +3840,12 @@ function saveProfile() {
         showToast('✅ Профиль сохранён!', 1800);
         return;
     }
-    const avail = checkUsernameAvailability(user, SAVE_KEY);
-    if (avail.isDev && !avail.isOwn) {
-        _pendingSetupUsername = user;
-        _pendingSetupName = name;
-        _pendingSetupBio = bio;
-        showPasswordLoginModal(user);
-        return;
-    }
-    if (avail.taken) {
-        _pendingSetupUsername = user;
-        _pendingSetupName = name;
-        _pendingSetupBio = bio;
-        showPasswordLoginModal(user);
-        return;
-    }
-    profileData.name = name; profileData.username = user; profileData.bio = bio;
-    registerUsername(user, SAVE_KEY, null /* preserve existing hash */);
-    document.querySelector('#profile .page-header h1').textContent = name;
-    document.querySelector('#profile .page-header h3').textContent = '@' + user;
-    if (isDevUsername(user)) applyDevAccount(user);
-    renderDevBadgeIfNeeded();
-    saveState();
-    showToast('✅ Профиль сохранён!', 1800);
+    // A nickname identifies a Firebase Auth account, not an editable label.
+    // Entering another nickname here switches accounts only after sign-in.
+    _pendingSetupUsername = user;
+    _pendingSetupName = name;
+    _pendingSetupBio = bio;
+    showPasswordLoginModal(user);
 }
 
 // ─── CHARACTER CUSTOMIZER ─────────────────────────────────────────────────────
@@ -4401,101 +4319,56 @@ window.exitTestMode = exitTestMode;
 window.toggleTestMode = toggleTestMode;
 window.updateTestModeBadge = updateTestModeBadge;
 
-function finishProfileSetup() {
-    localStorage.setItem('geltcode_onboarded', '1');
+async function finishProfileSetup() {
+    const button = document.querySelector('#registration .btn.go');
+    if (button.disabled) return;
     const name = document.getElementById('setup-name').value.trim();
-    const user = document.getElementById('setup-username').value.trim();
+    const user = normalizeUsername(document.getElementById('setup-username').value.trim());
     const bio = document.getElementById('setup-bio').value.trim();
-    const pwd = document.getElementById('setup-password').value;
+    const passwordInput = document.getElementById('setup-password');
+    const pwd = passwordInput.value;
     const errEl = document.getElementById('setup-error');
     if (!name) { errEl.textContent = '❗ Введи своё имя'; return; }
-    if (!user) { errEl.textContent = '❗ Введи имя пользователя'; return; }
-    if (!pwd || pwd.length < 4) { errEl.textContent = '❗ Пароль должен быть не менее 4 символов'; return; }
+    if (!user) { errEl.textContent = '❗ Используй латинские буквы, цифры, _ или .'; return; }
+    if (!pwd) { errEl.textContent = '❗ Введи пароль'; return; }
     const chosenLevel = document.querySelector('#registration .level-card.selected');
     if (!chosenLevel) { errEl.textContent = '❗ Выбери, с чего начать обучение'; return; }
-    profileData.level = chosenLevel.dataset.level;
-
-    const pwdHash = hashPassword(pwd);
-    const normalized = user.toLowerCase().replace(/[^a-z0-9_.]/g, '');
-
-    // Check dev accounts first
-    const avail = checkUsernameAvailability(user, SAVE_KEY);
-    if (avail.isDev && !avail.isOwn) {
-        _pendingSetupUsername = user;
-        _pendingSetupName = name;
-        _pendingSetupBio = bio;
-        showPasswordLoginModal(user);
-        return;
-    }
-
+    button.disabled = true;
     errEl.textContent = '⏳ Проверяем ник...';
-    document.querySelector('#registration .btn.go').disabled = true;
-
-    // Check Firebase if available, else fall back to localStorage
-    const doCheck = window._fb
-        ? window._fb.usernameExists(user)
-        : Promise.resolve(false);
-
-    doCheck.then(existsInCloud => {
-        const localAvail = checkUsernameAvailability(user, SAVE_KEY);
-        const taken = existsInCloud || localAvail.taken;
-
-        if (taken) {
+    try {
+        if (!window._fb) throw new Error('Firebase unavailable');
+        if (await window._fb.usernameExists(user) || isDevUsername(user)) {
             _pendingSetupUsername = user;
             _pendingSetupName = name;
             _pendingSetupBio = bio;
             errEl.textContent = '';
-            document.querySelector('#profile-setup-screen .btn.go').disabled = false;
             showPasswordLoginModal(user);
             return;
         }
-
-        // Free, register
+        if (pwd.length < 6) { errEl.textContent = '❗ Пароль должен быть не менее 6 символов'; return; }
+        await window._fb.register(user, pwd);
+        profileData.level = chosenLevel.dataset.level;
+        localStorage.setItem('geltcode_onboarded', '1');
+        passwordInput.value = '';
         errEl.textContent = '';
-        document.querySelector('#profile-setup-screen .btn.go').disabled = false;
-        profileData.name = name;
-        profileData.username = user;
-        profileData.bio = bio;
-        registerUsername(user, SAVE_KEY, pwdHash);
-        // Save password to cloud
-        if (window._fb) window._fb.savePwd(user, pwdHash);
-        document.getElementById('edit-name').value = name;
-        document.getElementById('edit-username').value = user;
-        document.getElementById('edit-bio').value = bio;
-        document.querySelector('#profile .page-header h1').textContent = name;
-        document.querySelector('#profile .page-header h3').textContent = '@' + user;
-        if (isDevUsername(user)) applyDevAccount(user);
-        renderDevBadgeIfNeeded();
-        saveState();
-        window.changePage('home')
+        applyUsername(user, name, bio);
+        window.changePage('home');
         vibrateSuccess();
         setTimeout(() => checkAndShowStreak(), 400);
-    }).catch(() => {
-        errEl.textContent = '';
-        document.querySelector('#registration .btn.go').disabled = false;
-        // Fallback: just use local check
-        const localAvail = checkUsernameAvailability(user, SAVE_KEY);
-        if (localAvail.taken) {
-            _pendingSetupUsername = user; _pendingSetupName = name; _pendingSetupBio = bio;
-            showPasswordLoginModal(user); return;
+    } catch (error) {
+        errEl.textContent = accountErrorMessage(error);
+        // A duplicate Auth account may not have its username claim yet.
+        if (error.code === 'auth/email-already-in-use') {
+            _pendingSetupUsername = user;
+            _pendingSetupName = name;
+            _pendingSetupBio = bio;
+            showPasswordLoginModal(user);
         }
-        profileData.name = name; profileData.username = user; profileData.bio = bio;
-        registerUsername(user, SAVE_KEY, pwdHash);
-        try {
-            document.getElementById('edit-name').value = name;
-            document.getElementById('edit-username').value = user;
-            document.getElementById('edit-bio').value = bio;
-            document.querySelector('#profile .page-header h1').textContent = name;
-            document.querySelector('#profile .page-header h3').textContent = '@' + user;
-        } catch(e) { console.warn(e) }
-        if (isDevUsername(user)) applyDevAccount(user);
-        renderDevBadgeIfNeeded();
-        saveState();
-        window.changePage('home')
-        vibrateSuccess();
-        setTimeout(() => checkAndShowStreak(), 400);
-    });
+    } finally {
+        button.disabled = false;
+    }
 }
+
 window.finishProfileSetup = finishProfileSetup
 
 // Остальные inline-обработчики профиля и редактора персонажа.

@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+    match /databases/{database}/documents {
+        function owns(nick) {
+            return request.auth != null
+                && get(/databases/$(database)/documents/usernames/$(nick)).data.uid == request.auth.uid;
+        }
+
+        match /usernames/{nick} {
+            allow get: if true;
+            allow list: if false;
+            // A browser cannot prove knowledge of a legacy password to rules.
+            // Existing nicknames must be migrated by a trusted administrator.
+            allow create: if request.auth != null
+                && nick.matches('[a-z0-9_.]+')
+                && !(nick in ['imperor', 'eenot'])
+                && request.auth.token.email == nick + '@users.geltcode.local'
+                && request.resource.data.keys().hasOnly(['uid'])
+                && request.resource.data.uid == request.auth.uid
+                && !exists(/databases/$(database)/documents/passwords/$(nick))
+                && !exists(/databases/$(database)/documents/saves/$(nick));
+            allow update, delete: if false;
+        }
+
+        match /saves/{nick} {
+            allow get, create, update, delete: if owns(nick);
+            allow list: if false;
+        }
+
+        match /passwords/{nick} {
+            allow read, create, update: if false;
+            allow delete: if owns(nick);
+        }
+    }
+}

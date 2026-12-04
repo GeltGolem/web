@@ -1,0 +1,18 @@
+{
+  "name": "geltcode-rules-tests",
+  "private": true,
+  "scripts": {
+    "test:rules": "firebase emulators:exec --project demo-geltcode --only firestore \"node --test tests/firestore.rules.test.mjs\"",
+    "test:syntax": "node scripts/check-js.cjs",
+    "test": "npm run test:syntax && npm run test:auth && npm run test:rules",
+    "test:auth": "node --test tests/auth-client.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "5.0.2",
+    "firebase": "12.13.0",
+    "firebase-tools": "15.38.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
