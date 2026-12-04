@@ -4466,7 +4466,7 @@ html.kb-open .learning-dialog {
     }
 
     #learning-lab {
-        max-width: 1040px;
+        max-width: 600px;
     }
 
     .lab-workbench {
@@ -4581,4 +4581,20 @@ html.kb-open .learning-dialog {
     #content > #blackDown {
         display: none;
     }
+}
+
+
+.deep-options {
+    margin-top: 20px;
+}
+
+.deep-options p {
+    display: grid;
+    gap: 4px;
+    margin: 12px 0;
+}
+
+.deep-options code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }

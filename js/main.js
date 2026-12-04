@@ -2882,19 +2882,29 @@ function renderQuestion() {
             ${shuffledOpts.map((o, i) => `<button class="opt" data-key="${i + 1}" onclick="selectOption(${i})">${esc(o)}</button>`).join('')}
           </div>`;
 
-    area.innerHTML = `
-    ${reviewBanner}
-    <div class="mascot-row">
-      <div id="lesson-mascot-slot" class="mascot-slot"></div>
-      <div class="bubble">${isReviewMode ? 'Сложное место, повторим' : isIntroLesson ? '🌱 Подготовка' : `Вопрос ${currentQIdx + 1} из ${total}`}</div>
-    </div>
-    <div class="q-title">${esc(q.q)}</div>
-    ${theoryBlock}
-    ${noteBlock}
-    ${safeCode ? `<div class="code-box">${safeCode}</div>` : ''}
-    ${answerBlock}
-    ${deepDiveMarkup(q)}
-  `;
+    area.innerHTML = ("\n    " +
+            (reviewBanner) +
+            "\n    <div class=\"mascot-row\">\n      <div id=\"lesson-mascot-slot\" class=\"mascot-slot\"></div>\n      <div class=\"bubble\">" +
+            (isReviewMode ? "Сложное место, повторим" : isIntroLesson ? "🌱 Подготовка" : ("Вопрос " +
+            (currentQIdx + 1) +
+            " из " +
+            (total) +
+            "")) +
+            "</div>\n    </div>\n    <div class=\"q-title\">" +
+            (esc(q.q)) +
+            "</div>\n    " +
+            (theoryBlock) +
+            "\n    " +
+            (noteBlock) +
+            "\n    " +
+            (safeCode ? ("<div class=\"code-box\">" +
+            (safeCode) +
+            "</div>") : "") +
+            "\n    " +
+            (answerBlock) +
+            "\n    " +
+            (deepDiveMarkup(q)) +
+            "\n  ");
     renderIcons(area);
     MascotController.mountLesson(area.querySelector('#lesson-mascot-slot'));
     mascotEvent('question');
@@ -3296,17 +3306,23 @@ function renderTrophyQuestion() {
                ${chips.map((c, i) => `<button type="button" class="hint-chip" ${chipAttrs(c)} id="chip-${i}">${esc(c)}</button>`).join('')}
              </div>
            </div>`;
-    area.innerHTML = `
-    <div class="trophy-question-card">
-      <div class="trophy-q-top">
-        <span class="trophy-q-label">Вопрос ${trophyQIdx + 1} из ${trophyQuestions.length}</span>
-        <span class="trophy-q-step">${Math.round(((trophyQIdx + 1) / trophyQuestions.length) * 100)}%</span>
-      </div>
-      <div class="trophy-q-title">${esc(q.q)}</div>
-      ${safeCode ? `<div class="code-box">${safeCode}</div>` : ''}
-      ${answerField}
-      ${deepDiveMarkup(q)}
-    </div>`;
+    area.innerHTML = ("\n    <div class=\"trophy-question-card\">\n      <div class=\"trophy-q-top\">\n        <span class=\"trophy-q-label\">Вопрос " +
+            (trophyQIdx + 1) +
+            " из " +
+            (trophyQuestions.length) +
+            "</span>\n        <span class=\"trophy-q-step\">" +
+            (Math.round(((trophyQIdx + 1) / trophyQuestions.length) * 100)) +
+            "%</span>\n      </div>\n      <div class=\"trophy-q-title\">" +
+            (esc(q.q)) +
+            "</div>\n      " +
+            (safeCode ? ("<div class=\"code-box\">" +
+            (safeCode) +
+            "</div>") : "") +
+            "\n      " +
+            (answerField) +
+            "\n      " +
+            (deepDiveMarkup(q)) +
+            "\n    </div>");
     renderIcons(area);
     resetTrophyAct();
     requestAnimationFrame(() => {
@@ -4925,7 +4941,7 @@ const LAB_TASKS = [
         id: "array", title: "06 · Сундук данных", skill: "data", xp: 50, gems: 6,
         goal: "Пройди массив [2, 4, 6] по индексам. Выведи сумму 12, не выходя за границы.",
         slots: [["2", "3", "4"]], solution: ["3"], expected: ["12"],
-        source: ["const gems = [2, 4, 6];", "let sum = 0;", "for (let i = 0; i < {{0}}; i++) {", "    sum = sum + gems[i];", "}", "console.log(sum);"],
+        source: ["const gems = [2, 4, 6];", "let sum = 0;", "for (let i = 0; i <= {{0}} - 1; i++) {", "    sum = sum + gems[i];", "}", "console.log(sum);"],
         program: v => [["set", "gems", ["list", 2, 4, 6], 0], ["set", "sum", 0, 1], ["for", "i", 0, Number(v[0]) - 1, [["set", "sum", ["+", "sum", ["at", "gems", "i"]], 3]], 2], ["print", "sum", 5]]
     },
     {
@@ -4987,63 +5003,87 @@ function noteQuestionSkill(q) {
 }
 
 function renderLearningHub() {
+    refreshDailyDate();
     const hub = document.getElementById("learning-hub");
     if (!hub) return;
     document.getElementById("learning-crystals").textContent = String(crystals);
     document.getElementById("learning-xp").textContent = String(xp);
-    document.getElementById("lab-completed").textContent = `${labCompleted.length} / ${LAB_TASKS.length}`;
+    document.getElementById("lab-completed").textContent = ("" +
+            (labCompleted.length) +
+            " / " +
+            (LAB_TASKS.length) +
+            "");
     const daily = Math.min(100, Math.round((dailyStats.lessons * 10 + dailyStats.correct * 2) / Math.max(1, dailyStats.goal) * 100));
-    document.getElementById("learning-daily").textContent = `${daily}%`;
+    document.getElementById("learning-daily").textContent = ("" +
+            (daily) +
+            "%");
     document.getElementById("skill-tree").innerHTML = SKILL_TOPICS.map((topic, index) => {
         const count = (skillEvidence[topic.id] || []).length;
         const percent = Math.min(100, count * 20);
-        return `<div class="skill-node${count >= 5 ? " mastered" : ""}">
-            <span class="skill-number">${index + 1}</span>
-            <div><strong>${topic.title}</strong><small>${topic.hint}</small>
-            <progress value="${percent}" max="100" aria-label="${topic.title}: ${percent}%"></progress>
-            <small>${Math.min(5, count)} / 5 разных заданий${count >= 5 ? " · Освоено" : ""}</small></div>
-        </div>`;
+        return ("<div class=\"skill-node" +
+            (count >= 5 ? " mastered" : "") +
+            "\">\n            <span class=\"skill-number\">" +
+            (index + 1) +
+            "</span>\n            <div><strong>" +
+            (topic.title) +
+            "</strong><small>" +
+            (topic.hint) +
+            "</small>\n            <progress value=\"" +
+            (percent) +
+            "\" max=\"100\" aria-label=\"" +
+            (topic.title) +
+            ": " +
+            (percent) +
+            "%\"></progress>\n            <small>" +
+            (Math.min(5, count)) +
+            " / 5 разных заданий" +
+            (count >= 5 ? " · Освоено" : "") +
+            "</small></div>\n        </div>");
     }).join("");
 }
 
 function deepRule(line) {
     const text = String(line).trim();
     const declaration = text.match(/^(?:(?:const|let|var|int|double|float|string|bool|char|auto)\s+)?([A-Za-z_]\w*)\s*(?::=|=(?!=))\s*(.+?);?$/);
-    if (/\b(return|Result)\b/i.test(text)) return "Вычисляем выражение результата и передаём его вызывающему коду. После return этот вызов завершается.";
-    if (/\b(if|else|switch|case)\b/i.test(text)) return "Вычисляем условие. Истина выбирает ветку if, ложь — else, если она есть. Остальные ветки не выполняются.";
-    if (/\b(for|while|repeat|foreach|range)\b/i.test(text)) return "Проверяем границу повторения. В каждом проходе выполняем тело, обновляем счётчик и снова проверяем условие.";
-    if (/\b(function|def|procedure)\b/i.test(text)) return "Запоминаем тело подпрограммы и её параметры. Само объявление ещё не выполняет тело: нужен вызов.";
-    if (/reduce|sum\(/i.test(text)) return "Берём начальное значение накопителя и по очереди объединяем его с элементами. Порядок и начальное значение влияют на результат.";
-    if (/\.map\b|\.filter\b/.test(text)) return "Обрабатываем элементы по порядку: map сохраняет результат преобразования каждого, filter — только элементы, прошедшие условие.";
-    if (/push|append|Add\(|pop|remove/i.test(text)) return "Меняем коллекцию. После операции заново учитываем её длину; другие ссылки могут видеть тот же изменённый объект.";
-    if (/\b(print|writeln?|WriteLine|cout)\b|console\.log/i.test(text)) return "Вычисляем аргументы вывода с текущими значениями. Только затем отправляем результат в консоль.";
-    if (/\b(try|catch|except|throw|raise|finally)\b/i.test(text)) return "Отслеживаем обычный путь и путь ошибки: исключение передаёт управление обработчику, finally выполняет завершающее действие.";
-    if (/\b(class|struct|record|interface|public|private|new)\b/i.test(text)) return "Разделяем описание типа и его экземпляр: поля хранят данные, методы работают с ними, модификаторы ограничивают доступ.";
-    if (declaration) return `Ячейка ${declaration[1]} получает значение выражения ${declaration[2]}. Правая часть вычисляется до изменения левой.`;
-    if (/\[|\blength\b|\bLength\b|charAt|substr|split|join/.test(text)) return "Определяем коллекцию, индекс или диапазон. В Pascal начало массива задано объявлением, строки обычно с 1; в JS, Python, C# и C++ индексы с 0.";
-    if (/===|==|!=|<>|>=|<=|\band\b|\bor\b|&&|\|\|/.test(text)) return "Сначала вычисляем операнды, затем сравнение или логическую операцию. Результат проверки — истина или ложь; типы могут менять смысл сравнения.";
-    if (/%|\bmod\b/.test(text)) return "Находим остаток от деления: он возвращает индекс в допустимый диапазон при циклическом сдвиге.";
-    return "";
+    const condition = text.match(/\b(?:if|while)\s*\(?(.+?)(?:\)\s*[{:]|\bthen\b|\bdo\b|:$)/i);
+    const returned = text.match(/\breturn\s+(.+?);?$/i);
+    const output = text.match(/(?:console\.log|print|writeln?|WriteLine)\s*\((.*)\)/i) || text.match(/cout\s*<<\s*(.+?);?$/);
+    const indexed = text.match(/([A-Za-z_]\w*)\[([^\]]+)\]/);
+    const mapped = text.match(/([A-Za-z_]\w*|\[[^\]]*\])\.(map|filter|reduce)\((.*)/);
+    if (mapped) return "Берём " + mapped[1] + " и правило " + mapped[3] + ". " + ({ map: "map создаёт новый массив результатов, исходный не меняется.", filter: "filter проверяет каждый элемент и сохраняет только прошедшие проверку.", reduce: "reduce передаёт накопитель от элемента к элементу; проверь начальное значение." })[mapped[2]];
+    if (returned) return "Сначала вычисляем " + returned[1].replace(/;$/, "") + ", затем возвращаем это значение в место вызова. Следующая строка внутри этого вызова уже не выполняется.";
+    if (condition) return "Проверяем именно " + condition[1] + ". " + (/while/i.test(text) ? "При истине выполняем тело и возвращаемся к этой проверке; при лжи выходим. Следи, что меняет условие." : "При истине выполняем ветку if; при лжи — else, если она есть. Обе ветки одновременно не выполняются.");
+    if (/\belse\b/i.test(text)) return "Эта ветка нужна только когда предыдущее условие ложно. Сверь значения из предыдущих строк перед переходом сюда.";
+    if (/\b(for|repeat|foreach|range)\b/i.test(text)) return "В заголовке " + text + " найди начальное значение, границу и шаг. Перед каждым проходом сверяй границу; после тела обновляй счётчик. Последнее допустимое значение зависит от < или <= и правил range.";
+    if (/\b(function|def|procedure)\b/i.test(text)) return "Объявление " + text + " запоминает имя, параметры и тело. Выполнение тела начнётся только при вызове с конкретными аргументами.";
+    if (output) return "В консоль попадёт значение выражения " + output[1] + ", а не его имя. Подставь значения из предыдущих присваиваний; каждый следующий вызов вывода добавляет результат по порядку.";
+    if (/push|append|Add\(|pop|remove/i.test(text)) return "Операция " + text + " меняет коллекцию. Запиши её элементы до и после операции и пересчитай длину; ссылки на этот же объект увидят изменение.";
+    if (/\b(try|catch|except|throw|raise|finally)\b/i.test(text)) return "Для " + text + " отдельно проследи обычный путь и путь ошибки: исключение передаёт управление обработчику. finally выполняет завершающее действие.";
+    if (/\b(class|struct|record|interface|public|private|new)\b/i.test(text)) return "В " + text + " отдели описание типа от создания экземпляра. Поля хранят значения конкретного объекта, методы работают с ними, а модификаторы ограничивают доступ.";
+    if (declaration) return "Сначала вычисляем правую часть " + declaration[2].replace(/;$/, "") + ", затем записываем результат в " + declaration[1] + ". Старое значение меняется только после вычисления правой части.";
+    if (indexed) return "Обращение " + indexed[0] + " читает элемент " + indexed[1] + " по индексу " + indexed[2] + ". Проверь границы: в JS, Python, C# и C++ первый индекс 0; у Pascal массив задаёт свой диапазон, строки начинаются с 1.";
+    if (/===|==|!=|<>|>=|<=|\band\b|\bor\b|&&|\|\|/.test(text)) return "Для проверки " + text + " сначала вычисли операнды, затем сравнение. Результат — истина или ложь; учитывай типы и короткое замыкание логических операций.";
+    if (/%|\bmod\b/.test(text)) return "В " + text + " остаток от деления задаёт позицию после полного числа оборотов. Для шифра делитель равен размеру алфавита.";
+    if (/\blength\b|\bLength\b|charAt|substr|split|join/.test(text)) return "В выражении " + text + " различай количество элементов, позицию и длину диапазона. Строковые операции возвращают новое значение, а не изменяют исходную строку.";
+    if (/^\s*[{};]+$|^\s*(begin|end[.;]?|using\b|program\b)/i.test(text)) return "";
+    return "Проследи действие " + text + " в контексте примера. Связь этой строки с ответом разобрана ниже по объяснению самого задания.";
 }
 
 function deepDiveMarkup(q) {
     const answer = q.answer !== undefined ? String(q.answer) : String(q.opts?.[q.correct] ?? "");
     const source = String(q.type === "practice" && q.answer && /[;={}()\n]/.test(q.answer) ? q.answer : q.code || q.starter || "");
-    const context = source || String(q.q || "");
-    const lines = context.split("\n").filter(line => line.trim() && !/^[{};]+$/.test(line.trim())).slice(0, 10);
-    const analyzed = lines.map(line => ({ line, rule: deepRule(line) })).filter(item => item.rule);
-    const steps = analyzed.length ? analyzed : [{ line: source || q.q, rule: q.exp || q.theory || q.note || `В этом задании проверяется соответствие ответа условию: ${answer}.` }];
-    return `<details class="deep-dive">
-        <summary>Как это работает под капотом <span>CS50 Deep Dive</span></summary>
-        <div class="deep-body"><p class="learning-muted">Разбор учебного примера, не запуск компилятора. Открытие не даёт XP.</p>
-        <ol class="deep-steps">
-            <li><strong>Что ищем</strong><p>${esc(q.q)}</p></li>
-            ${steps.map(item => `<li><code>${esc(item.line)}</code><p>${esc(item.rule)}</p></li>`).join("")}
-            <li><strong>Сверяем результат</strong><p>${esc(q.exp || q.theory || q.note || answer)}</p><code>${esc(answer)}</code></li>
-        </ol>
-        ${q.opts?.length ? `<p class="learning-muted">Сравни с вариантами: ${q.opts.map(option => esc(option)).join(" · ")}. Правило выше объясняет выбор.</p>` : ""}
-        </div>
-    </details>`;
+    const lines = source.split("\n").filter(line => line.trim() && !/_{3,}/.test(line));
+    const steps = lines.map(line => ({ line, rule: deepRule(line) })).filter(item => item.rule);
+    const reasoning = String(q.exp || q.theory || q.note || "").split(/(?<=[.!?])\s+(?=[А-ЯЁA-Z])/).filter(Boolean);
+    return "<details class=\"deep-dive\">" +
+        "<summary>Как это работает под капотом <span>CS50 Deep Dive</span></summary>" +
+        "<div class=\"deep-body\"><p class=\"learning-muted\">Разбор учебного примера, не запуск компилятора. Открытие не даёт XP.</p>" +
+        "<ol class=\"deep-steps\"><li><strong>Что ищем</strong><p>" + esc(q.q) + "</p></li>" +
+        steps.map(item => "<li><code>" + esc(item.line) + "</code><p>" + esc(item.rule) + "</p></li>").join("") +
+        reasoning.map((reason, index) => "<li><strong>" + (index ? "Следствие " + (index + 1) : "Применяем правило к этому заданию") + "</strong><p>" + esc(reason) + "</p></li>").join("") +
+        "<li><strong>Сверяем результат</strong><p>Из разобранного правила получаем ответ:</p><code>" + esc(answer) + "</code></li></ol>" +
+        (q.opts?.length ? "<div class=\"deep-options\"><strong>Проверяем варианты</strong>" + q.opts.map((option, index) => "<p><span>" + (index === q.correct ? "✓ Подходит: " : "Не подходит: ") + "</span><code>" + esc(option) + "</code></p>").join("") + "<p class=\"learning-muted\">Обоснование выбора — в шагах выше. Сопоставь остальные варианты с указанным правилом.</p></div>" : "") +
+        "</div></details>";
 }
 
 function traceLab(task, values) {
@@ -5055,7 +5095,9 @@ function traceLab(task, values) {
     const evaluate = expression => {
         if (typeof expression === "number") return expression;
         if (typeof expression === "string") {
-            if (!Object.hasOwn(vars, expression)) throw new Error(`Переменная ${expression} ещё не объявлена.`);
+            if (!Object.hasOwn(vars, expression)) throw new Error(("Переменная " +
+            (expression) +
+            " ещё не объявлена."));
             return vars[expression];
         }
         const [operator, left, right] = expression;
@@ -5063,7 +5105,11 @@ function traceLab(task, values) {
         const a = evaluate(left);
         const b = evaluate(right);
         if (operator === "at") {
-            if (!Array.isArray(a) || !Number.isInteger(b) || b < 0 || b >= a.length) throw new Error(`Индекс ${b} вне массива длины ${a.length}.`);
+            if (!Array.isArray(a) || !Number.isInteger(b) || b < 0 || b >= a.length) throw new Error(("Индекс " +
+            (b) +
+            " вне массива длины " +
+            (a.length) +
+            "."));
             return a[b];
         }
         switch (operator) {
@@ -5086,46 +5132,86 @@ function traceLab(task, values) {
             const [op, a, b, c, d, e] = instruction;
             if (op === "set") {
                 vars[a] = evaluate(b);
-                snapshot(c, `${a} ← ${JSON.stringify(vars[a])}`);
+                snapshot(c, ("" +
+            (a) +
+            " ← " +
+            (JSON.stringify(vars[a])) +
+            ""));
             } else if (op === "print") {
                 output.push(String(evaluate(a)));
-                snapshot(b, `Вывод: ${output[output.length - 1]}`);
+                snapshot(b, ("Вывод: " +
+            (output[output.length - 1]) +
+            ""));
             } else if (op === "if") {
                 const condition = evaluate(a);
-                snapshot(d, `Условие: ${condition ? "истина → if" : "ложь → else"}`);
+                snapshot(d, ("Условие: " +
+            (condition ? "истина → if" : "ложь → else") +
+            ""));
                 execute(condition ? b : c);
             } else if (op === "for") {
                 vars[a] = b;
-                snapshot(e, `${a} ← ${b}, начало цикла`);
+                snapshot(e, ("" +
+            (a) +
+            " ← " +
+            (b) +
+            ", начало цикла"));
                 while (true) {
                     const condition = vars[a] <= c;
-                    snapshot(e, `${a} ≤ ${c}: ${condition ? "истина" : "ложь → выход"}`);
+                    snapshot(e, ("" +
+            (a) +
+            " ≤ " +
+            (c) +
+            ": " +
+            (condition ? "истина" : "ложь → выход") +
+            ""));
                     if (!condition) break;
                     execute(d);
                     vars[a]++;
-                    snapshot(e, `${a} ← ${vars[a]}, следующий проход`);
+                    snapshot(e, ("" +
+            (a) +
+            " ← " +
+            (vars[a]) +
+            ", следующий проход"));
                 }
                 delete vars[a];
-                snapshot(e, `Цикл завершён: ${a} больше не видна вне блока`);
+                snapshot(e, ("Цикл завершён: " +
+            (a) +
+            " больше не видна вне блока"));
             } else if (op === "while") {
                 while (true) {
                     const condition = evaluate(a);
-                    snapshot(c, `Условие while: ${condition ? "истина" : "ложь → выход"}`);
+                    snapshot(c, ("Условие while: " +
+            (condition ? "истина" : "ложь → выход") +
+            ""));
                     if (!condition) break;
                     execute(b);
                 }
             } else if (op === "define") {
                 functions[a] = { parameter: b, expression: c, line: e };
-                snapshot(d, `Функция ${a} объявлена, тело ещё не выполнено`);
+                snapshot(d, ("Функция " +
+            (a) +
+            " объявлена, тело ещё не выполнено"));
             } else if (op === "call") {
                 const fn = functions[b];
                 vars[fn.parameter] = evaluate(c);
-                snapshot(d, `Вызов ${b}: ${fn.parameter} ← ${vars[fn.parameter]}`);
+                snapshot(d, ("Вызов " +
+            (b) +
+            ": " +
+            (fn.parameter) +
+            " ← " +
+            (vars[fn.parameter]) +
+            ""));
                 const result = evaluate(fn.expression);
-                snapshot(fn.line, `return ${result}`);
+                snapshot(fn.line, ("return " +
+            (result) +
+            ""));
                 delete vars[fn.parameter];
                 vars[a] = result;
-                snapshot(d, `Возврат в вызывающий код: ${a} ← ${result}`);
+                snapshot(d, ("Возврат в вызывающий код: " +
+            (a) +
+            " ← " +
+            (result) +
+            ""));
             } else {
                 throw new Error("Неизвестный блок.");
             }
@@ -5147,27 +5233,47 @@ window.openLearningLab = openLearningLab;
 function renderLab() {
     const task = LAB_TASKS[activeLab];
     const complete = labCompleted.includes(task.id);
-    document.getElementById("lab-body").innerHTML = `
-        <div class="lab-task-bar"><label for="lab-task">Испытание</label>
-            <select id="lab-task">${LAB_TASKS.map((item, index) => `<option value="${index}"${index === activeLab ? " selected" : ""}>${esc(item.title)}${labCompleted.includes(item.id) ? " ✓" : ""}</option>`).join("")}</select>
-            <span class="learning-reward">${complete ? "Награда получена" : `+${Math.round(task.xp * xpMultiplier())} XP · +${task.gems} крист.`}</span>
-        </div>
-        <p class="lab-goal">${esc(task.goal)}</p>
-        <div class="lab-workbench">
-            <section class="lab-editor" aria-labelledby="lab-code-title">
-                <h3 id="lab-code-title">Собери и запусти код</h3>
-                <p class="learning-muted">JavaScript · выбери токены в пропусках</p>
-                <div class="lab-source">${task.source.map((line, index) => `<div class="lab-line" data-line="${index}"><span class="lab-line-number">${index + 1}</span><code>${esc(line).replace(/\{\{(\d+)\}\}/g, (_, slot) => `<select data-lab-slot="${slot}" aria-label="Токен ${Number(slot) + 1}"><option value="">…</option>${task.slots[slot].map(option => `<option value="${esc(option)}"${labValues[slot] === option ? " selected" : ""}>${esc(option)}</option>`).join("")}</select>`)}</code></div>`).join("")}</div>
-                <div class="learning-actions"><button class="btn go" data-learning-action="run-lab"${labValues.some(value => !value) ? " disabled" : ""}>Запустить</button><button class="learning-button" data-learning-action="reset-lab">Сбросить</button></div>
-                <p class="learning-muted">Без eval: выполняются только выбранные блоки. Не более 100 шагов.</p>
-            </section>
-            <section class="lab-debugger" aria-labelledby="lab-trace-title">
-                <h3 id="lab-trace-title">Трассировка выполнения</h3>
-                <div id="lab-trace"><p class="lab-empty">Выбери токены и нажми «Запустить». Здесь появятся значения переменных на каждом шаге.</p></div>
-            </section>
-        </div>
-        <div id="lab-result" class="learning-result" role="status"></div>
-        <p class="learning-muted">Награда — за первое решение каждого испытания. Повторный запуск нужен для экспериментов.</p>`;
+    document.getElementById("lab-body").innerHTML = ("\n        <div class=\"lab-task-bar\"><label for=\"lab-task\">Испытание</label>\n            <select id=\"lab-task\">" +
+            (LAB_TASKS.map((item, index) => ("<option value=\"" +
+            (index) +
+            "\"" +
+            (index === activeLab ? " selected" : "") +
+            ">" +
+            (esc(item.title)) +
+            "" +
+            (labCompleted.includes(item.id) ? " ✓" : "") +
+            "</option>")).join("")) +
+            "</select>\n            <span class=\"learning-reward\">" +
+            (complete ? "Награда получена" : ("+" +
+            (Math.round(task.xp * xpMultiplier())) +
+            " XP · +" +
+            (task.gems) +
+            " крист.")) +
+            "</span>\n        </div>\n        <p class=\"lab-goal\">" +
+            (esc(task.goal)) +
+            "</p>\n        <div class=\"lab-workbench\">\n            <section class=\"lab-editor\" aria-labelledby=\"lab-code-title\">\n                <h3 id=\"lab-code-title\">Собери и запусти код</h3>\n                <p class=\"learning-muted\">JavaScript · выбери токены в пропусках</p>\n                <div class=\"lab-source\">" +
+            (task.source.map((line, index) => ("<div class=\"lab-line\" data-line=\"" +
+            (index) +
+            "\"><span class=\"lab-line-number\">" +
+            (index + 1) +
+            "</span><code>" +
+            (esc(line).replace(/\{\{(\d+)\}\}/g, (_, slot) => ("<select data-lab-slot=\"" +
+            (slot) +
+            "\" aria-label=\"Токен " +
+            (Number(slot) + 1) +
+            "\"><option value=\"\">…</option>" +
+            (task.slots[slot].map(option => ("<option value=\"" +
+            (esc(option)) +
+            "\"" +
+            (labValues[slot] === option ? " selected" : "") +
+            ">" +
+            (esc(option)) +
+            "</option>")).join("")) +
+            "</select>"))) +
+            "</code></div>")).join("")) +
+            "</div>\n                <div class=\"learning-actions\"><button class=\"btn go\" data-learning-action=\"run-lab\"" +
+            (labValues.some(value => !value) ? " disabled" : "") +
+            ">Запустить</button><button class=\"learning-button\" data-learning-action=\"reset-lab\">Сбросить</button></div>\n                <p class=\"learning-muted\">Без eval: выполняются только выбранные блоки. Не более 100 шагов.</p>\n            </section>\n            <section class=\"lab-debugger\" aria-labelledby=\"lab-trace-title\">\n                <h3 id=\"lab-trace-title\">Трассировка выполнения</h3>\n                <div id=\"lab-trace\"><p class=\"lab-empty\">Выбери токены и нажми «Запустить». Здесь появятся значения переменных на каждом шаге.</p></div>\n            </section>\n        </div>\n        <div id=\"lab-result\" class=\"learning-result\" role=\"status\"></div>\n        <p class=\"learning-muted\">Награда — за первое решение каждого испытания. Повторный запуск нужен для экспериментов.</p>");
     if (labRun) renderLabTrace();
 }
 
@@ -5176,7 +5282,9 @@ function runLab() {
     if (labValues.some((value, index) => !task.slots[index].includes(value))) return;
     labRun = traceLab(task, labValues);
     labStep = 0;
-    let message = labRun.error || (labRun.correct ? "Верно! Проследи, как программа пришла к ответу." : `Пока не совпало. Ожидается: ${task.expected.join(", ")}. Измени токены и запусти ещё раз.`);
+    let message = labRun.error || (labRun.correct ? "Верно! Проследи, как программа пришла к ответу." : ("Пока не совпало. Ожидается: " +
+            (task.expected.join(", ")) +
+            ". Измени токены и запусти ещё раз."));
     if (labRun.correct && !labCompleted.includes(task.id)) {
         labCompleted.push(task.id);
         const gain = Math.round(task.xp * xpMultiplier());
@@ -5186,7 +5294,11 @@ function runLab() {
         noteSkill(task.skill, "lab:" + task.id);
         saveState();
         updateStats();
-        message = `Решено! +${gain} XP · +${task.gems} крист. · +1 верное задание в ежедневную цель.`;
+        message = ("Решено! +" +
+            (gain) +
+            " XP · +" +
+            (task.gems) +
+            " крист. · +1 верное задание в ежедневную цель.");
     } else if (labRun.correct) {
         message += " Награда уже получена.";
     }
@@ -5201,18 +5313,49 @@ function renderLabTrace() {
     const rows = labRun.trace;
     const step = rows[labStep];
     document.querySelectorAll(".lab-line").forEach(line => line.classList.toggle("executing", Number(line.dataset.line) === step?.line));
-    document.getElementById("lab-trace").innerHTML = step ? `
-        <div class="trace-controls"><button class="learning-button" data-learning-action="previous-step"${labStep === 0 ? " disabled" : ""} aria-label="Предыдущий шаг">←</button>
-            <strong>Шаг ${labStep + 1} / ${rows.length}</strong>
-            <button class="learning-button" data-learning-action="next-step"${labStep === rows.length - 1 ? " disabled" : ""} aria-label="Следующий шаг">→</button>
-            <button class="learning-button" data-learning-action="last-step">К итогу</button>
-        </div>
-        <p class="trace-message">Строка ${step.line + 1} · ${esc(step.message)}</p>
-        <div class="trace-table-wrap"><table class="trace-table"><caption>Память после шага ${labStep + 1}</caption><thead><tr><th>Переменная</th><th>Значение</th></tr></thead><tbody>${Object.entries(step.vars).map(([key, value]) => `<tr><td>${esc(key)}</td><td>${esc(JSON.stringify(value))}</td></tr>`).join("")}</tbody></table></div>
-        <h4>Мини-консоль · на этом шаге</h4>
-        <pre class="lab-console">${esc(step.output.join("\n") || "Вывода пока нет")}</pre>
-        <details class="trace-history"><summary>Все шаги (${rows.length})</summary><ol>${rows.map((row, index) => `<li><button data-learning-step="${index}"${index === labStep ? " aria-current=\"step\"" : ""}>${esc(row.message)} <small>строка ${row.line + 1} · ${esc(JSON.stringify(row.vars))}</small></button></li>`).join("")}</ol></details>
-        ${labRun.error ? `<p class="learning-error">${esc(labRun.error)}</p>` : ""}` : `<p class="learning-error">${esc(labRun.error || "Нет выполненных шагов.")}</p>`;
+    document.getElementById("lab-trace").innerHTML = step ? ("\n        <div class=\"trace-controls\"><button class=\"learning-button\" data-learning-action=\"previous-step\"" +
+            (labStep === 0 ? " disabled" : "") +
+            " aria-label=\"Предыдущий шаг\">←</button>\n            <strong>Шаг " +
+            (labStep + 1) +
+            " / " +
+            (rows.length) +
+            "</strong>\n            <button class=\"learning-button\" data-learning-action=\"next-step\"" +
+            (labStep === rows.length - 1 ? " disabled" : "") +
+            " aria-label=\"Следующий шаг\">→</button>\n            <button class=\"learning-button\" data-learning-action=\"last-step\">К итогу</button>\n        </div>\n        <p class=\"trace-message\">Строка " +
+            (step.line + 1) +
+            " · " +
+            (esc(step.message)) +
+            "</p>\n        <div class=\"trace-table-wrap\"><table class=\"trace-table\"><caption>Память после шага " +
+            (labStep + 1) +
+            "</caption><thead><tr><th>Переменная</th><th>Значение</th></tr></thead><tbody>" +
+            (Object.entries(step.vars).map(([key, value]) => ("<tr><td>" +
+            (esc(key)) +
+            "</td><td>" +
+            (esc(JSON.stringify(value))) +
+            "</td></tr>")).join("")) +
+            "</tbody></table></div>\n        <h4>Мини-консоль · на этом шаге</h4>\n        <pre class=\"lab-console\">" +
+            (esc(step.output.join("\n") || "Вывода пока нет")) +
+            "</pre>\n        <details class=\"trace-history\"><summary>Все шаги (" +
+            (rows.length) +
+            ")</summary><ol>" +
+            (rows.map((row, index) => ("<li><button data-learning-step=\"" +
+            (index) +
+            "\"" +
+            (index === labStep ? " aria-current=\"step\"" : "") +
+            ">" +
+            (esc(row.message)) +
+            " <small>строка " +
+            (row.line + 1) +
+            " · " +
+            (esc(JSON.stringify(row.vars))) +
+            "</small></button></li>")).join("")) +
+            "</ol></details>\n        " +
+            (labRun.error ? ("<p class=\"learning-error\">" +
+            (esc(labRun.error)) +
+            "</p>") : "") +
+            "") : ("<p class=\"learning-error\">" +
+            (esc(labRun.error || "Нет выполненных шагов.")) +
+            "</p>");
 }
 
 function caesarShift(text, shift) {
@@ -5247,19 +5390,37 @@ function renderDungeon() {
     const master = dungeonMode === "master";
     const encrypted = caesarShift(round.word, round.shift);
     const rewarded = dungeonRewards[dungeonMode] === todayKey();
-    document.getElementById("dungeon-body").innerHTML = `
-        <label class="learning-field" for="dungeon-mode">Сложность
-            <select id="dungeon-mode"><option value="apprentice"${!master ? " selected" : ""}>Ученик: сдвиг 1–3</option><option value="master"${master ? " selected" : ""}>Магистр: случайный сдвиг + обратный шифр</option></select>
-        </label>
-        <div class="dungeon-status"><strong id="dungeon-attempts">Осталось попыток: ${round.attempts} / 3</strong><span class="learning-reward">${Math.round((master ? 80 : 35) * xpMultiplier())} XP · ${master ? 10 : 4} крист.</span></div>
-        <p class="learning-muted">${rewarded ? "Сегодня награда за этот режим уже получена. Можно тренироваться." : "Награда за первую победу в этом режиме сегодня."}</p>
-        <div class="cipher-challenge"><span>${round.reverse ? "Зашифруй слово" : "Расшифруй послание"}</span><strong>${esc(round.reverse ? round.word : encrypted)}</strong><span>Сдвиг +${round.shift} · ${round.reverse ? "двигай буквы вперёд →" : "верни буквы назад ←"}</span></div>
-        <p class="learning-muted">Русский алфавит: 33 буквы, Ё — отдельная буква. После Я идёт А.</p>
-        <form id="dungeon-form"><label class="learning-field" for="dungeon-answer">Твой ответ<input id="dungeon-answer" type="text" maxlength="24" ${safeInputAttrs("enterkeyhint=\"done\"")} required${round.finished ? " disabled" : ""}></label>
-            <button class="btn go" type="submit"${round.finished ? " disabled" : ""}>Проверить руну</button></form>
-        <div id="dungeon-feedback" class="learning-result" role="status"></div>
-        <button class="learning-button dungeon-retry" data-learning-action="new-dungeon"${round.finished ? "" : " hidden"}>Новое испытание</button>
-        <details class="dungeon-alphabet"><summary>Посмотреть алфавит</summary><p>${Array.from(RUNE_ALPHABET).join(" ")}</p></details>`;
+    document.getElementById("dungeon-body").innerHTML = ("\n        <label class=\"learning-field\" for=\"dungeon-mode\">Сложность\n            <select id=\"dungeon-mode\"><option value=\"apprentice\"" +
+            (!master ? " selected" : "") +
+            ">Ученик: сдвиг 1–3</option><option value=\"master\"" +
+            (master ? " selected" : "") +
+            ">Магистр: случайный сдвиг + обратный шифр</option></select>\n        </label>\n        <div class=\"dungeon-status\"><strong id=\"dungeon-attempts\">Осталось попыток: " +
+            (round.attempts) +
+            " / 3</strong><span class=\"learning-reward\">" +
+            (Math.round((master ? 80 : 35) * xpMultiplier())) +
+            " XP · " +
+            (master ? 10 : 4) +
+            " крист.</span></div>\n        <p class=\"learning-muted\">" +
+            (rewarded ? "Сегодня награда за этот режим уже получена. Можно тренироваться." : "Награда за первую победу в этом режиме сегодня.") +
+            "</p>\n        <div class=\"cipher-challenge\"><span>" +
+            (round.reverse ? "Зашифруй слово" : "Расшифруй послание") +
+            "</span><strong>" +
+            (esc(round.reverse ? round.word : encrypted)) +
+            "</strong><span>Сдвиг +" +
+            (round.shift) +
+            " · " +
+            (round.reverse ? "двигай буквы вперёд →" : "верни буквы назад ←") +
+            "</span></div>\n        <p class=\"learning-muted\">Русский алфавит: 33 буквы, Ё — отдельная буква. После Я идёт А.</p>\n        <form id=\"dungeon-form\"><label class=\"learning-field\" for=\"dungeon-answer\">Твой ответ<input id=\"dungeon-answer\" type=\"text\" maxlength=\"24\" " +
+            (safeInputAttrs("enterkeyhint=\"done\"")) +
+            " required" +
+            (round.finished ? " disabled" : "") +
+            "></label>\n            <button class=\"btn go\" type=\"submit\"" +
+            (round.finished ? " disabled" : "") +
+            ">Проверить руну</button></form>\n        <div id=\"dungeon-feedback\" class=\"learning-result\" role=\"status\"></div>\n        <button class=\"learning-button dungeon-retry\" data-learning-action=\"new-dungeon\"" +
+            (round.finished ? "" : " hidden") +
+            ">Новое испытание</button>\n        <details class=\"dungeon-alphabet\"><summary>Посмотреть алфавит</summary><p>" +
+            (Array.from(RUNE_ALPHABET).join(" ")) +
+            "</p></details>");
 }
 
 function checkDungeonAnswer() {
@@ -5283,16 +5444,30 @@ function checkDungeonAnswer() {
             recordAnswer(true);
             saveState();
             updateStats();
-            message = `Руна открыта! +${gain} XP · +${gems} крист. · +1 верное задание в ежедневную цель.`;
+            message = ("Руна открыта! +" +
+            (gain) +
+            " XP · +" +
+            (gems) +
+            " крист. · +1 верное задание в ежедневную цель.");
         }
         feedback.textContent = message;
         feedback.classList.add("success");
     } else {
         round.attempts--;
         if (!round.attempts) round.finished = true;
-        feedback.textContent = round.finished ? `Попытки закончились. Ответ: ${expected}. ${round.word} +${round.shift} = ${caesarShift(round.word, round.shift)}.` : "Пока неверно. Сверь направление сдвига и букву Ё в алфавите.";
+        feedback.textContent = round.finished ? ("Попытки закончились. Ответ: " +
+            (expected) +
+            ". " +
+            (round.word) +
+            " +" +
+            (round.shift) +
+            " = " +
+            (caesarShift(round.word, round.shift)) +
+            ".") : "Пока неверно. Сверь направление сдвига и букву Ё в алфавите.";
     }
-    document.getElementById("dungeon-attempts").textContent = `Осталось попыток: ${round.attempts} / 3`;
+    document.getElementById("dungeon-attempts").textContent = ("Осталось попыток: " +
+            (round.attempts) +
+            " / 3");
     if (round.finished) {
         input.disabled = true;
         document.querySelector("#dungeon-form button").disabled = true;
@@ -5316,15 +5491,17 @@ function finishDungeonGuide() {
 }
 
 function renderDungeonGuide() {
-    document.getElementById("dungeon-guide").innerHTML = `
-        <div class="guide-top"><span>Мини-гайд · ${dungeonGuideStep + 1} / 2</span><button class="learning-button" data-learning-action="skip-guide">Пропустить</button></div>
-        <h3>${dungeonGuideStep ? "Как работает Шифр Цезаря?" : "Что за испытание?"}</h3>
-        ${dungeonGuideStep ? `<p>Каждая буква движется на одинаковое число позиций. Чтобы прочитать шифр, двигайся назад.</p>
-            <div class="guide-example">КОД <span>+1 =</span> ЛПЕ</div>
-            <label class="learning-field" for="guide-shift">Попробуй сдвиг: <output id="guide-shift-value">1</output><input id="guide-shift" type="range" min="1" max="3" value="1"></label>
-            <div id="guide-shift-example" class="guide-letter-map">К → Л · О → П · Д → Е</div>
-            <p class="learning-muted">Ё не заменяем на Е. Алфавит замыкается: Я +1 = А.</p>` : `<p>Открой руну, преобразовав слово по правилу сдвига. У тебя три попытки. Ошибки не отнимают сердца из уроков.</p><p>Ученик расшифровывает сдвиги 1–3. Магистр получает любой ненулевой сдвиг, а иногда — обратную задачу: зашифровать слово.</p><p>Побеждай, получай XP, кристаллы и прогресс ежедневной цели.</p>`}
-        <button class="btn go" data-learning-action="${dungeonGuideStep ? "finish-guide" : "next-guide"}">${dungeonGuideStep ? "Начать испытание" : "Дальше: разберём шифр"}</button>`;
+    document.getElementById("dungeon-guide").innerHTML = ("\n        <div class=\"guide-top\"><span>Мини-гайд · " +
+            (dungeonGuideStep + 1) +
+            " / 2</span><button class=\"learning-button\" data-learning-action=\"skip-guide\">Пропустить</button></div>\n        <h3>" +
+            (dungeonGuideStep ? "Как работает Шифр Цезаря?" : "Что за испытание?") +
+            "</h3>\n        " +
+            (dungeonGuideStep ? ("<p>Каждая буква движется на одинаковое число позиций. Чтобы прочитать шифр, двигайся назад.</p>\n            <div class=\"guide-example\">КОД <span>+1 =</span> ЛПЕ</div>\n            <label class=\"learning-field\" for=\"guide-shift\">Попробуй сдвиг: <output id=\"guide-shift-value\">1</output><input id=\"guide-shift\" type=\"range\" min=\"1\" max=\"3\" value=\"1\"></label>\n            <div id=\"guide-shift-example\" class=\"guide-letter-map\">К → Л · О → П · Д → Е</div>\n            <p class=\"learning-muted\">Ё не заменяем на Е. Алфавит замыкается: Я +1 = А.</p>") : ("<p>Открой руну, преобразовав слово по правилу сдвига. У тебя три попытки. Ошибки не отнимают сердца из уроков.</p><p>Ученик расшифровывает сдвиги 1–3. Магистр получает любой ненулевой сдвиг, а иногда — обратную задачу: зашифровать слово.</p><p>Побеждай, получай XP, кристаллы и прогресс ежедневной цели.</p>")) +
+            "\n        <button class=\"btn go\" data-learning-action=\"" +
+            (dungeonGuideStep ? "finish-guide" : "next-guide") +
+            "\">" +
+            (dungeonGuideStep ? "Начать испытание" : "Дальше: разберём шифр") +
+            "</button>");
 }
 
 function setupLearningFeatures() {
@@ -5364,6 +5541,7 @@ function setupLearningFeatures() {
             document.querySelectorAll(".lab-line").forEach(line => line.classList.remove("executing"));
             document.getElementById("lab-trace").innerHTML = "<p class=\"lab-empty\">Код изменён. Запусти его заново, чтобы обновить трассировку.</p>";
             document.getElementById("lab-result").textContent = "";
+            document.getElementById("lab-result").classList.remove("success");
             document.querySelector("[data-learning-action=\"run-lab\"]").disabled = labValues.some(value => !value);
         } else if (event.target.id === "dungeon-mode") {
             dungeonMode = event.target.value === "master" ? "master" : "apprentice";
@@ -5375,7 +5553,11 @@ function setupLearningFeatures() {
         if (event.target.id !== "guide-shift") return;
         const shift = Number(event.target.value);
         document.getElementById("guide-shift-value").textContent = String(shift);
-        document.getElementById("guide-shift-example").textContent = Array.from("КОД").map(letter => `${letter} → ${caesarShift(letter, shift)}`).join(" · ");
+        document.getElementById("guide-shift-example").textContent = Array.from("КОД").map(letter => ("" +
+            (letter) +
+            " → " +
+            (caesarShift(letter, shift)) +
+            "")).join(" · ");
     });
     document.addEventListener("submit", event => {
         if (event.target.id !== "dungeon-form") return;
